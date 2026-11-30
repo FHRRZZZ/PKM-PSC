@@ -20,7 +20,7 @@ const SearchInput = ({
         placeholder={placeholder}
         aria-label={placeholder}
         className="
-          w-full min-w-0 rounded-xl
+          w-full min-w-0 rounded-md
           border border-gray-200
           bg-gray-50/50
           py-2.5 pl-9 pr-3

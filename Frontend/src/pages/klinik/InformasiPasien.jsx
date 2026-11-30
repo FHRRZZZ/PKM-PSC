@@ -261,7 +261,7 @@ function Section({ type, onError, onFlash }) {
       ) : items.length === 0 ? (
         <EmptyBox title={cfg.emptyTitle} hint="Tambahkan data pertama." />
       ) : (
-        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="divide-y divide-slate-100 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
           {items.map((item) => (
             <div
               key={item.id}
@@ -365,7 +365,7 @@ function Section({ type, onError, onFlash }) {
 
       {categoryOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-5">
-          <div className="my-auto flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+          <div className="my-auto flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-md bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5">
               <h2 className="text-base font-bold text-slate-900 sm:text-lg">
                 Kelola Kategori Alur Berobat
@@ -373,7 +373,7 @@ function Section({ type, onError, onFlash }) {
               <button
                 type="button"
                 onClick={closeCategoryModal}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 hover:bg-slate-100"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xl text-slate-500 hover:bg-slate-100"
                 aria-label="Tutup"
               >
                 &times;
@@ -382,7 +382,7 @@ function Section({ type, onError, onFlash }) {
 
             <div className="min-h-0 overflow-y-auto p-4 sm:p-5">
               {categoryError && (
-                <div className="mb-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
+                <div className="mb-4 rounded-md border border-red-100 bg-red-50 p-3 text-sm text-red-700">
                   {categoryError}
                 </div>
               )}
@@ -392,7 +392,7 @@ function Section({ type, onError, onFlash }) {
                   onChange={(e) => setCategoryForm((current) => ({ ...current, nama: e.target.value }))}
                   placeholder="Nama kategori (pengelompokan)"
                   maxLength={100}
-                  className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
+                  className="w-full min-w-0 rounded-md border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
                   required
                 />
                 <input
@@ -400,7 +400,7 @@ function Section({ type, onError, onFlash }) {
                   onChange={(e) => setCategoryForm((current) => ({ ...current, judul: e.target.value }))}
                   placeholder="Judul yang tampil di slide"
                   maxLength={200}
-                  className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
+                  className="w-full min-w-0 rounded-md border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
                   required
                 />
                 <textarea
@@ -408,7 +408,7 @@ function Section({ type, onError, onFlash }) {
                   onChange={(e) => setCategoryForm((current) => ({ ...current, deskripsi: e.target.value }))}
                   placeholder="Deskripsi kategori yang tampil di slide"
                   rows={3}
-                  className="w-full min-w-0 resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
+                  className="w-full min-w-0 resize-y rounded-md border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
                   required
                 />
                 <Button type="submit" disabled={savingCategory} className="w-full sm:w-auto">
@@ -416,7 +416,7 @@ function Section({ type, onError, onFlash }) {
                 </Button>
               </form>
 
-              <div className="mt-5 max-h-64 overflow-y-auto rounded-xl border border-slate-200">
+              <div className="mt-5 max-h-64 overflow-y-auto rounded-md border border-slate-200">
                 {categories.length > 0 ? (
                   <div className="divide-y divide-slate-100">
                     {categories.map((category) => (

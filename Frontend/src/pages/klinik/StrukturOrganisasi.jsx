@@ -196,7 +196,7 @@ export default function StrukturOrganisasi() {
         ) : rows.length === 0 ? (
           <EmptyBox title="Belum ada struktur organisasi." hint="Tambahkan anggota pertama." />
         ) : (
-          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="divide-y divide-slate-100 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
             {rows.map((r) => (
               <div
                 key={r.id}

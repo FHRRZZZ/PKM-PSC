@@ -116,13 +116,13 @@ export default function FormFaq() {
         </div>
 
         {loading ? (
-          <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
+          <div className="mb-6 rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
             Memuat data FAQ...
           </div>
         ) : (
           <form
             onSubmit={submit}
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
           >
             <div className="space-y-5 sm:space-y-6">
               {/* Pertanyaan */}
@@ -137,7 +137,7 @@ export default function FormFaq() {
                   }
                   required
                   maxLength={255}
-                  className="mt-2 w-full min-w-0 rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                  className="mt-2 w-full min-w-0 rounded-md border border-slate-200 px-3 py-3 text-sm font-normal text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                   placeholder="Contoh: Apakah layanan ambulans tersedia 24 jam?"
                 />
               </label>
@@ -153,7 +153,7 @@ export default function FormFaq() {
                   }
                   required
                   rows={7}
-                  className="mt-2 w-full min-w-0 resize-y rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                  className="mt-2 w-full min-w-0 resize-y rounded-md border border-slate-200 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                   placeholder="Tulis jawaban FAQ"
                 />
               </label>
@@ -169,7 +169,7 @@ export default function FormFaq() {
                   onChange={(event) =>
                     handleChange('urutan', Number(event.target.value))
                   }
-                  className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                  className="mt-2 w-full rounded-md border border-slate-200 px-3 py-3 text-sm font-normal text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                 />
 
                 <span className="mt-1 block text-xs font-normal text-slate-400">
@@ -178,7 +178,7 @@ export default function FormFaq() {
               </label>
 
               {/* Status */}
-              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-md border border-slate-100 bg-slate-50 p-4">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-800">
                     Tampilkan di website

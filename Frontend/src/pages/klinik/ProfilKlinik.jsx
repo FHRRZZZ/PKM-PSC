@@ -27,7 +27,7 @@ const toForm = (p = {}) => ({
 });
 
 const Card = ({ title, children }) => (
-  <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+  <section className="min-w-0 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
     <h2 className="mb-5 text-base font-bold text-slate-900">{title}</h2>
     <div className="space-y-5">{children}</div>
   </section>
@@ -141,7 +141,7 @@ export default function ProfilKlinik() {
                   <span className="mt-1 block text-xs font-normal text-slate-400">Pilih layanan yang tersedia di klinik.</span>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     {services.map((service) => (
-                      <label key={service.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-red-300 hover:bg-red-50">
+                      <label key={service.id} className="flex cursor-pointer items-center gap-3 rounded-md border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-red-300 hover:bg-red-50">
                         <input
                           type="checkbox"
                           checked={selectedServices.includes(String(service.id))}
@@ -198,12 +198,12 @@ export default function ProfilKlinik() {
             <Card title="Informasi Pendukung Klinik">
               <p className="-mt-2 text-sm text-slate-500">Akses pengelolaan struktur klinik dan informasi pasien.</p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Link to="/admin/klinik/struktur-organisasi" className="rounded-xl border border-slate-200 p-4 transition hover:border-red-300 hover:bg-red-50">
+                <Link to="/admin/klinik/struktur-organisasi" className="rounded-md border border-slate-200 p-4 transition hover:border-red-300 hover:bg-red-50">
                   <p className="font-bold text-slate-900">Struktur Klinik</p>
                   <p className="mt-1 text-sm text-slate-500">Kelola penanggung jawab dan struktur pengelola klinik.</p>
                   <span className="mt-3 inline-block text-sm font-bold text-red-700">Kelola data →</span>
                 </Link>
-                <Link to="/admin/klinik/informasi-pasien" className="rounded-xl border border-slate-200 p-4 transition hover:border-red-300 hover:bg-red-50">
+                <Link to="/admin/klinik/informasi-pasien" className="rounded-md border border-slate-200 p-4 transition hover:border-red-300 hover:bg-red-50">
                   <p className="font-bold text-slate-900">Informasi Pasien</p>
                   <p className="mt-1 text-sm text-slate-500">Kelola alur berobat pasien.</p>
                   <span className="mt-3 inline-block text-sm font-bold text-red-700">Kelola data →</span>

@@ -32,7 +32,7 @@ function formatDate(date) {
 }
 
 const filterStyle =
-  'w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/20 sm:w-auto';
+  'w-full min-w-0 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-colors focus:border-red-500 focus:ring-2 focus:ring-red-500/20 sm:w-auto';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -201,12 +201,12 @@ export default function AdminDashboard() {
 
         {/* Loading */}
         {loading && (
-          <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
+          <div className="mb-6 rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
             Memuat data dashboard...
           </div>
         )}
 
-        <section className="mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-red-800 to-[#243042] text-white shadow-sm">
+        <section className="mb-6 overflow-hidden rounded-md bg-gradient-to-r from-red-800 to-[#243042] text-white shadow-sm">
           <div className="grid gap-5 px-5 py-6 sm:px-7 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-200">Ruang kerja CMS</p>
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
               key={item.label}
               type="button"
               onClick={() => navigate(item.path)}
-              className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors duration-150 hover:border-red-200 hover:bg-red-50/20 sm:p-5"
+              className="min-w-0 rounded-md border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors duration-150 hover:border-red-200 hover:bg-red-50/20 sm:p-5"
             >
               <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 TOTAL
@@ -256,7 +256,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Quick Actions */}
-        <section className="mb-6 flex min-w-0 flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <section className="mb-6 flex min-w-0 flex-col gap-4 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-slate-800">
               Aksi Cepat Manajemen Konten
@@ -271,7 +271,7 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => navigate('/admin/layanan/tambah')}
-              className="flex-1 rounded-lg bg-red-800 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-red-900 sm:flex-none"
+              className="flex-1 rounded-md bg-red-800 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-red-900 sm:flex-none"
             >
               + Layanan
             </button>
@@ -279,7 +279,7 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => navigate('/admin/berita/tambah')}
-              className="flex-1 rounded-lg bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none"
+              className="flex-1 rounded-md bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none"
             >
               + Berita Baru
             </button>
@@ -287,7 +287,7 @@ export default function AdminDashboard() {
             {isSuperadmin && <button
               type="button"
               onClick={() => navigate('/admin/faq/tambah')}
-              className="flex-1 rounded-lg bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none"
+              className="flex-1 rounded-md bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none"
             >
               + FAQ
             </button>}
@@ -295,7 +295,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Latest Content */}
-        <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <section className="min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
 
           {/* Toolbar */}
           <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:p-5">

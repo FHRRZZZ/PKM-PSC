@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
 import { getBeritaPublik } from '../../api/berita';
+import { usePageSeo } from '../../utils/seo';
 import {
   BeritaFoto,
   formatTanggal,
@@ -14,10 +15,10 @@ const JUMLAH_AWAL = 6;
 function Skeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-live="polite">
-      <div className="aspect-[16/7] animate-pulse rounded-xl bg-slate-200" />
+      <div className="aspect-[16/7] animate-pulse rounded-md bg-slate-200" />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div key={i} className="overflow-hidden rounded-md border border-slate-200 bg-white">
             <div className="aspect-video animate-pulse bg-slate-200" />
             <div className="space-y-3 p-4">
               <div className="h-3 w-1/3 animate-pulse rounded bg-slate-200" />
@@ -44,7 +45,7 @@ function Featured({ berita }) {
   return (
     <Link
       to={`/berita/${berita.slug}`}
-      className="group grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 md:grid-cols-2"
+      className="group grid min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 md:grid-cols-2"
     >
       <div className="relative aspect-video overflow-hidden bg-slate-200 md:aspect-auto md:min-h-72">
         <BeritaFoto
@@ -77,7 +78,7 @@ function Kartu({ berita }) {
   return (
     <Link
       to={`/berita/${berita.slug}`}
-      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
     >
       <BeritaFoto foto={berita.foto} alt={berita.judul} className="aspect-video w-full" />
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 sm:p-5">
@@ -104,6 +105,13 @@ export default function BeritaPublikPage() {
   const [error, setError] = useState('');
   const [kategoriAktif, setKategoriAktif] = useState('semua');
   const [tampil, setTampil] = useState(JUMLAH_AWAL);
+
+  usePageSeo({
+    title: 'Berita & Edukasi Kesehatan | PSC 119 Depok',
+    description:
+      'Kabar layanan, edukasi pertolongan pertama (P3K & CPR), dan informasi kesehatan darurat resmi dari PSC 119 Dinas Kesehatan Kota Depok.',
+    canonicalPath: '/berita',
+  });
 
   const muat = useCallback(async () => {
     setLoading(true);
@@ -150,7 +158,7 @@ export default function BeritaPublikPage() {
 
   return (
     <ProfileLayout title="Berita" crumbs={[{ label: 'Berita' }]}>
-      <section className="mb-8 overflow-hidden rounded-2xl bg-[#243042] text-white shadow-sm">
+      <section className="mb-8 overflow-hidden rounded-md bg-[#243042] text-white shadow-sm">
         <div className="grid gap-6 px-6 py-7 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-300">Pusat informasi PSC 119</p>
@@ -168,12 +176,12 @@ export default function BeritaPublikPage() {
       {loading && <Skeleton />}
 
       {!loading && error && (
-        <div role="alert" className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded-md border border-red-100 bg-red-50 p-4 text-sm text-red-700">
           <p>{error}</p>
           <button
             type="button"
             onClick={muat}
-            className="mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+            className="mt-3 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
           >
             Coba lagi
           </button>
@@ -181,7 +189,7 @@ export default function BeritaPublikPage() {
       )}
 
       {!loading && !error && data.length === 0 && (
-        <div className="rounded-xl border border-slate-200 p-8 text-center">
+        <div className="rounded-md border border-slate-200 p-8 text-center">
           <p className="font-medium text-slate-700">Belum ada berita.</p>
           <p className="mt-1 text-sm text-slate-500">Berita yang diterbitkan akan tampil di sini.</p>
         </div>

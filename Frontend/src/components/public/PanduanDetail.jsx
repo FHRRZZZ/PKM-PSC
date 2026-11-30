@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
 import { alurApi } from '../../api/klinik';
 import { getFaqsPublik } from '../../api/faq';
+import { usePageSeo } from '../../utils/seo';
 
 // Daftar panduan statis (slug -> judul). Tambah entri di sini bila ada panduan baru.
 const SECTIONS = [
@@ -32,7 +33,7 @@ function AlurStepper({ items }) {
             <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-700 text-sm font-bold text-white shadow-sm ring-4 ring-white">
               {i + 1}
             </span>
-            <div className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white p-4 sm:p-5">
               <h3 className="break-words text-base font-semibold text-slate-900 sm:text-lg">
                 {item.judul}
               </h3>
@@ -53,7 +54,7 @@ function FaqItem({ item, open, onToggle }) {
   const btnId = `${uid}-btn`;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white">
+    <div className="rounded-md border border-slate-200 bg-white">
       <h3>
         <button
           id={btnId}
@@ -61,7 +62,7 @@ function FaqItem({ item, open, onToggle }) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={onToggle}
-          className="flex w-full items-center justify-between gap-4 rounded-xl p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 sm:p-5"
+          className="flex w-full items-center justify-between gap-4 rounded-md p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 sm:p-5"
         >
           <span className="break-words text-base font-semibold text-slate-900">
             {item.pertanyaan}
@@ -149,6 +150,35 @@ export default function PanduanDetail() {
     []
   );
 
+  const faqJsonLd = useMemo(
+    () =>
+      section?.slug === 'faq' && items.length > 0
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: items.map((item) => ({
+              '@type': 'Question',
+              name: item.pertanyaan,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.jawaban,
+              },
+            })),
+          }
+        : null,
+    [section?.slug, items]
+  );
+
+  usePageSeo({
+    title: section ? `${section.label} | Panduan PSC 119 Depok` : 'Panduan | PSC 119 Depok',
+    description:
+      section?.slug === 'faq'
+        ? 'Pertanyaan yang sering diajukan (FAQ) seputar layanan darurat 119, ambulans gratis, dan Klinik PSC 119 Kota Depok.'
+        : 'Panduan alur berobat dan tata cara mengakses layanan darurat serta klinik PSC 119 Kota Depok.',
+    canonicalPath: section ? `/panduan/${section.slug}` : `/panduan/${SECTIONS[0].slug}`,
+    jsonLd: faqJsonLd,
+  });
+
   if (!slug) return <Navigate to={`/panduan/${SECTIONS[0].slug}`} replace />;
 
   const prev = index > 0 ? menu[index - 1] : null;
@@ -163,7 +193,7 @@ export default function PanduanDetail() {
       next={next}
     >
       {!section ? (
-        <div className="rounded-xl border border-slate-200 p-8 text-center">
+        <div className="rounded-md border border-slate-200 p-8 text-center">
           <p className="font-medium text-slate-700">Panduan tidak ditemukan.</p>
           <Link
             to={`/panduan/${SECTIONS[0].slug}`}
@@ -173,11 +203,11 @@ export default function PanduanDetail() {
           </Link>
         </div>
       ) : loading ? (
-        <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
+        <div className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
           Memuat panduan...
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-md border border-red-100 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
       ) : (
@@ -187,7 +217,7 @@ export default function PanduanDetail() {
           </h2>
 
           {items.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-slate-200 p-8 text-center text-slate-600">
+            <div className="mt-6 rounded-md border border-slate-200 p-8 text-center text-slate-600">
               {section.slug === 'faq' ? 'Belum ada FAQ.' : 'Belum ada alur berobat.'}
             </div>
           ) : section.slug === 'faq' ? (

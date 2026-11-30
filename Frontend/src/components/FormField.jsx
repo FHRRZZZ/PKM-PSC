@@ -10,7 +10,7 @@ export default function FormField({
   className = '',
   ...inputProps
 }) {
-  const fieldClass = `mt-1.5 block w-full rounded-lg border bg-gray-50 px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:bg-white ${error ? 'border-red-500 focus:ring-1 focus:ring-red-500' : 'border-gray-200 focus:border-red-500'} ${className}`;
+  const fieldClass = `mt-1.5 block w-full rounded-md border bg-gray-50 px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:bg-white ${error ? 'border-red-500 focus:ring-1 focus:ring-red-500' : 'border-gray-200 focus:border-red-500'} ${className}`;
   const fieldProps = { id: name, name, value, onChange, placeholder, required, className: fieldClass, ...inputProps };
 
   return (

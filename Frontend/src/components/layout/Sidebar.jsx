@@ -29,7 +29,7 @@ const menus = [
 ];
 
 const linkCls = ({ isActive }) =>
-  `flex items-center gap-3 rounded-xl px-4 py-3 transition-colors duration-150 ${
+  `flex items-center gap-3 rounded-md px-4 py-3 transition-colors duration-150 ${
     isActive
       ? 'border-l-4 border-red-700 bg-red-50/60 font-semibold text-red-700'
       : 'font-medium text-gray-600 hover:bg-gray-50'
@@ -70,7 +70,7 @@ export default function Sidebar() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed left-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-xl shadow-sm lg:hidden"
+        className="fixed left-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-md border border-gray-200 bg-white text-xl shadow-sm lg:hidden"
         aria-label="Toggle sidebar"
         aria-expanded={isOpen}
       >
@@ -95,7 +95,7 @@ export default function Sidebar() {
       >
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Logo */}
-          <div className="mb-8 flex items-center gap-3 rounded-2xl bg-[#182433] p-3 text-white shadow-lg shadow-slate-900/10">
+          <div className="mb-8 flex items-center gap-3 rounded-md bg-[#182433] p-3 text-white shadow-lg shadow-slate-900/10">
             <img
                 src="/image/logo.png"
                 alt="Logo PSC 119"
@@ -124,7 +124,7 @@ export default function Sidebar() {
                         setOpenGroups((c) => ({ ...c, [menu.name]: !c[menu.name] }))
                       }
                       aria-expanded={open}
-                      className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors duration-150 ${
+                      className={`flex w-full items-center gap-3 rounded-md px-4 py-3 text-left transition-colors duration-150 ${
                         groupActive
                           ? 'font-semibold text-red-700'
                           : 'font-medium text-gray-600 hover:bg-gray-50'
@@ -155,7 +155,7 @@ export default function Sidebar() {
                             onClick={() => setIsOpen(false)}
                             end={child.end}
                             className={({ isActive }) =>
-                              `block rounded-lg px-3 py-2 text-sm transition-colors duration-150 ${
+                              `block rounded-md px-3 py-2 text-sm transition-colors duration-150 ${
                                 isActive
                                   ? 'bg-red-50/60 font-semibold text-red-700'
                                   : 'font-medium text-gray-600 hover:bg-gray-50'
@@ -218,7 +218,7 @@ export default function Sidebar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="cursor-pointer rounded-lg bg-red-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-red-900"
+            className="cursor-pointer rounded-md bg-red-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-red-900"
           >
             Keluar
           </button>

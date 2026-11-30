@@ -142,13 +142,13 @@ export default function FormLayanan() {
         </div>
 
         {loading ? (
-          <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
+          <div className="mb-6 rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
             Memuat data layanan...
           </div>
         ) : (
           <form
             onSubmit={submit}
-            className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="min-w-0 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
           >
             <div className="grid min-w-0 grid-cols-1 gap-7 lg:grid-cols-2 lg:gap-8">
               {/* Form informasi */}
@@ -162,7 +162,7 @@ export default function FormLayanan() {
                       handleChange("nama", event.target.value)
                     }
                     required
-                    className="mt-2 w-full min-w-0 rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                    className="mt-2 w-full min-w-0 rounded-md border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                     placeholder={jenis === "klinik" ? "Contoh: Layanan Gigi" : "Contoh: Ambulans Darurat"}
                   />
                 </label>
@@ -176,7 +176,7 @@ export default function FormLayanan() {
                     }
                     required
                     rows={7}
-                    className="mt-2 w-full min-w-0 resize-y rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                    className="mt-2 w-full min-w-0 resize-y rounded-md border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                     placeholder="Jelaskan layanan yang tersedia..."
                   />
                 </label>
@@ -194,7 +194,7 @@ export default function FormLayanan() {
                   placeholder="Contoh: 150000"
                 />
 
-                <div className="min-w-0 rounded-xl border border-slate-100 p-3 sm:p-4">
+                <div className="min-w-0 rounded-md border border-slate-100 p-3 sm:p-4">
                   <ToggleSwitch
                     checked={form.tarif_is_active}
                     onChange={(value) =>
@@ -217,18 +217,18 @@ export default function FormLayanan() {
                     </span>
                   </label>
 
-                  <div className="mt-2 flex min-h-[220px] w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 text-center sm:min-h-[280px] sm:p-5">
+                  <div className="mt-2 flex min-h-[220px] w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-slate-200 bg-slate-50 p-4 text-center sm:min-h-[280px] sm:p-5">
                     {form.foto ? (
                       <img
                         src={URL.createObjectURL(form.foto)}
                         alt="Preview foto layanan"
-                        className="max-h-56 max-w-full rounded-lg object-contain"
+                        className="max-h-56 max-w-full rounded-md object-contain"
                       />
                     ) : form.fotoUrl ? (
                       <img
                         src={`${API_URL}${form.fotoUrl}`}
                         alt="Foto layanan saat ini"
-                        className="max-h-56 max-w-full rounded-lg object-contain"
+                        className="max-h-56 max-w-full rounded-md object-contain"
                       />
                     ) : (
                       <>
@@ -251,12 +251,12 @@ export default function FormLayanan() {
                           event.target.files?.[0] || null
                         )
                       }
-                      className="mt-4 w-full max-w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
+                      className="mt-4 w-full max-w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
                     />
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 p-3 sm:p-4">
+                <div className="rounded-md border border-slate-100 p-3 sm:p-4">
                   <ToggleSwitch
                     checked={form.is_active}
                     onChange={(value) =>
@@ -276,7 +276,7 @@ export default function FormLayanan() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => navigate("/admin/layanan")}
+                onClick={() => navigate(jenis === "klinik" ? "/admin/klinik" : "/admin/layanan")}
                 className="w-full sm:w-auto"
               >
                 Batal

@@ -188,7 +188,7 @@ export default function IntroPage() {
         </div>
 
         <div className="grid min-w-0 gap-6 xl:grid-cols-[1fr_1.1fr]">
-          <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <section className="min-w-0 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="text-sm font-bold text-slate-900">Daftar Intro</h2>
             <p className="mt-1 text-xs text-slate-500">
               Urutan menentukan posisi slide. Nonaktifkan untuk menyembunyikan slide.
@@ -201,14 +201,14 @@ export default function IntroPage() {
                 {items.map((item) => (
                   <article
                     key={item.id}
-                    className={`overflow-hidden rounded-xl border ${
+                    className={`overflow-hidden rounded-md border ${
                       editingId === item.id
                         ? 'border-red-300 ring-2 ring-red-50'
                         : 'border-slate-200'
                     }`}
                   >
                     <div className="flex gap-4 p-3">
-                      <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                      <div className="h-20 w-24 shrink-0 overflow-hidden rounded-md bg-slate-100">
                         {item.image && (
                           <img
                             src={imageUrl(item.image)}
@@ -260,7 +260,7 @@ export default function IntroPage() {
                 ))}
               </div>
             ) : (
-              <p className="mt-5 rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="mt-5 rounded-md bg-slate-50 p-4 text-sm text-slate-500">
                 Belum ada item Intro. Tambahkan konten pertama melalui form.
               </p>
             )}
@@ -268,7 +268,7 @@ export default function IntroPage() {
 
           <form
             onSubmit={submit}
-            className="min-w-0 space-y-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="min-w-0 space-y-5 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
           >
             <div>
               <h2 className="text-sm font-bold text-slate-900">
@@ -286,7 +286,7 @@ export default function IntroPage() {
                 onChange={change('title')}
                 maxLength={200}
                 required
-                className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500"
+                className="mt-2 w-full rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500"
               />
             </label>
 
@@ -296,7 +296,7 @@ export default function IntroPage() {
                 value={form.quote}
                 onChange={change('quote')}
                 maxLength={300}
-                className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500"
+                className="mt-2 w-full rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500"
               />
             </label>
 
@@ -307,7 +307,7 @@ export default function IntroPage() {
                 onChange={change('description')}
                 rows={5}
                 required
-                className="mt-2 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500"
+                className="mt-2 w-full resize-y rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500"
               />
             </label>
 
@@ -321,10 +321,10 @@ export default function IntroPage() {
                   value={form.urutan}
                   onChange={change('urutan')}
                   required
-                  className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal"
+                  className="mt-2 w-full rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal"
                 />
               </label>
-              <label className="flex items-center gap-2 self-end rounded-lg border border-slate-100 p-3 text-sm font-semibold text-slate-800">
+              <label className="flex items-center gap-2 self-end rounded-md border border-slate-100 p-3 text-sm font-semibold text-slate-800">
                 <input
                   type="checkbox"
                   checked={Boolean(form.is_active)}
@@ -342,7 +342,7 @@ export default function IntroPage() {
 
             <label className="block text-sm font-semibold text-slate-800">
               Gambar Intro
-              <div className="mt-2 flex min-h-48 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-4">
+              <div className="mt-2 flex min-h-48 items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-slate-200 bg-slate-50 p-4">
                 {previewUrl ? (
                   <img
                     src={previewUrl}
@@ -359,11 +359,11 @@ export default function IntroPage() {
                 type="file"
                 accept="image/jpeg,image/png"
                 onChange={(event) => setImageFile(event.target.files?.[0] || null)}
-                className="mt-3 block w-full text-xs font-normal text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-semibold file:text-red-700"
+                className="mt-3 block w-full text-xs font-normal text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-semibold file:text-red-700"
               />
             </label>
 
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+            <div className="rounded-md border border-slate-100 bg-slate-50 p-4">
               <p className="text-sm font-semibold text-slate-800">Tombol Hotline</p>
               <p className="mt-1 text-sm text-slate-600">
                 Nomor tujuan diambil dari CMS Kontak:

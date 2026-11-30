@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
 import { getLayananPublik } from '../../api/layanan';
+import { usePageSeo } from '../../utils/seo';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -18,7 +19,7 @@ function Foto({ src, alt }) {
 
   if (!src || failed) {
     return (
-      <div className="flex aspect-video w-full min-w-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-900 to-red-600">
+      <div className="flex aspect-video w-full min-w-0 items-center justify-center rounded-md bg-gradient-to-br from-red-900 to-red-600">
         <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-xl font-bold text-red-700 shadow-lg">
           119
         </span>
@@ -26,7 +27,7 @@ function Foto({ src, alt }) {
     );
   }
   return (
-    <div className="relative aspect-video w-full min-w-0 overflow-hidden rounded-xl bg-slate-100">
+    <div className="relative aspect-video w-full min-w-0 overflow-hidden rounded-md bg-slate-100">
       <img
         src={`${API_URL}${src}`}
         alt={alt}
@@ -66,6 +67,38 @@ export default function LayananDetail() {
     [clinicServices, items]
   );
 
+  const serviceJsonLd = useMemo(
+    () =>
+      current
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'Service',
+            name: current.nama,
+            description: current.deskripsi,
+            provider: {
+              '@type': 'MedicalOrganization',
+              name: 'UPTD PSC 119 Dinas Kesehatan Kota Depok',
+            },
+            areaServed: {
+              '@type': 'City',
+              name: 'Kota Depok',
+            },
+          }
+        : null,
+    [current]
+  );
+
+  usePageSeo({
+    title: current
+      ? `${current.nama} | ${clinicServices ? 'Layanan Klinik' : 'Layanan Ambulans'} PSC 119 Depok`
+      : `${clinicServices ? 'Layanan Klinik' : 'Layanan Ambulans'} | PSC 119 Depok`,
+    description:
+      current?.deskripsi ||
+      `Informasi ${clinicServices ? 'layanan klinik' : 'layanan ambulans dan kegawatdaruratan'} PSC 119 Dinas Kesehatan Kota Depok.`,
+    image: current?.foto ? `${API_URL}${current.foto}` : '/image/logo.png',
+    jsonLd: serviceJsonLd,
+  });
+
   if (!loading && !error && !slug && items.length > 0) {
     return <Navigate to={`/layanan/${items[0].slug}${clinicServices ? '?jenis=klinik' : ''}`} replace />;
   }
@@ -87,13 +120,13 @@ export default function LayananDetail() {
       next={next}
     >
       {loading ? (
-        <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
+        <div className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
           Memuat layanan...
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">{error}</div>
+        <div className="rounded-md border border-red-100 bg-red-50 p-4 text-sm text-red-700">{error}</div>
       ) : !current ? (
-        <div className="rounded-xl border border-slate-200 p-8 text-center">
+        <div className="rounded-md border border-slate-200 p-8 text-center">
           <p className="font-medium text-slate-700">
             {items.length === 0 ? 'Belum ada layanan.' : 'Layanan tidak ditemukan.'}
           </p>
@@ -121,7 +154,7 @@ export default function LayananDetail() {
           </p>
 
           {showTarif && (
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <div className="mt-6 rounded-md border border-slate-200 bg-slate-50 p-4 sm:p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tarif</p>
               <p className="mt-1 text-xl font-bold text-red-700">{rupiah(current.tarif)}</p>
             </div>

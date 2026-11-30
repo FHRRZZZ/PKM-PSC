@@ -74,14 +74,14 @@ export default function ActivityLogPage() {
             <button
               type="button"
               onClick={load}
-              className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-800"
+              className="rounded-md bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-800"
             >
               Muat ulang
             </button>
           }
         />
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div>
               <p className="font-bold text-slate-900">Aktivitas terbaru</p>
@@ -93,7 +93,7 @@ export default function ActivityLogPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari admin atau aktivitas..."
-              className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:max-w-xs"
+              className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:max-w-xs"
             />
           </div>
 

@@ -12,6 +12,7 @@ import {
   strukturApi,
 } from '../../api/klinik';
 import { fotoUrl } from '../berita/BeritaUtils';
+import { usePageSeo } from '../../utils/seo';
 import {
   URUTAN_HARI,
   aktif,
@@ -106,7 +107,7 @@ function JamOperasional({ rows, now }) {
 
   if (urut.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 p-8 text-center">
+      <div className="rounded-md border border-slate-200 p-8 text-center">
         <p className="font-medium text-slate-700">Jam operasional belum tersedia.</p>
       </div>
     );
@@ -133,7 +134,7 @@ function JamOperasional({ rows, now }) {
         </p>
       )}
 
-      <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
+      <ul className="divide-y divide-slate-200 overflow-hidden rounded-md border border-slate-200">
         {urut.map((r) => {
           const hariIni = normalHari(r.hari) === hari;
           const jam =
@@ -187,7 +188,7 @@ function DaftarDokter({ dokter, jadwal }) {
 
   if (list.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 p-8 text-center">
+      <div className="rounded-md border border-slate-200 p-8 text-center">
         <p className="font-medium text-slate-700">Belum ada data dokter.</p>
       </div>
     );
@@ -200,7 +201,7 @@ function DaftarDokter({ dokter, jadwal }) {
         return (
           <article
             key={d.id}
-            className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
+            className="flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white"
           >
             <FotoDokter src={d.foto} nama={d.nama} />
             <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
@@ -262,7 +263,7 @@ function JadwalPraktik({ dokter, jadwal, now }) {
 
   if (!adaJadwal) {
     return (
-      <div className="rounded-xl border border-slate-200 p-8 text-center">
+      <div className="rounded-md border border-slate-200 p-8 text-center">
         <p className="font-medium text-slate-700">Jadwal praktik belum tersedia.</p>
       </div>
     );
@@ -276,7 +277,7 @@ function JadwalPraktik({ dokter, jadwal, now }) {
         return (
           <section
             key={h}
-            className={`overflow-hidden rounded-xl border ${hariIni ? 'border-red-200' : 'border-slate-200'}`}
+            className={`overflow-hidden rounded-md border ${hariIni ? 'border-red-200' : 'border-slate-200'}`}
           >
             <header
               className={`flex items-center gap-2 px-4 py-2.5 sm:px-5 ${hariIni ? 'bg-red-50' : 'bg-slate-50'}`}
@@ -319,17 +320,17 @@ function ProfilPublik({ profil }) {
   if (!profil) return <p className="text-slate-500">Profil klinik belum tersedia.</p>;
   return (
     <div className="grid gap-5 md:grid-cols-[1.25fr_.75fr]">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <section className="rounded-md border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-700">Tentang klinik</p>
         <h3 className="mt-2 text-xl font-bold text-slate-900">{profil.nama}</h3>
         <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{profil.deskripsi || 'Informasi profil klinik belum dilengkapi.'}</p>
         {profil.melayani && <div className="mt-5 border-t border-slate-100 pt-5"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Melayani</p><p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{profil.melayani}</p></div>}
       </section>
-      <section className="rounded-2xl bg-[#182433] p-5 text-white shadow-sm sm:p-7">
+      <section className="rounded-md bg-[#182433] p-5 text-white shadow-sm sm:p-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-300">Informasi kontak</p>
         <dl className="mt-5 space-y-4 text-sm">
           <div><dt className="text-slate-400">Alamat</dt><dd className="mt-1 leading-6">{profil.alamat || 'Belum tersedia'}</dd></div>
-          <div><dt className="text-slate-400">Telepon</dt><dd className="mt-1"><a className="font-semibold text-red-200 hover:text-white" href={`tel:${profil.telepon || '119'}`}>{profil.telepon || '119'}</a></dd></div>
+          <div><dt className="text-slate-400">Telepon</dt><dd className="mt-1"><a className="font-semibold text-red-200 hover:text-white" href={`tel:${String(profil.telepon || '119').replace(/\D/g, '') || '119'}`}>{profil.telepon || '119'}</a></dd></div>
           {profil.email && <div><dt className="text-slate-400">Email</dt><dd className="mt-1 break-words">{profil.email}</dd></div>}
           {profil.akreditasi && <div><dt className="text-slate-400">Akreditasi</dt><dd className="mt-1 font-semibold">{profil.akreditasi}{profil.akreditasi_tahun ? ` · ${profil.akreditasi_tahun}` : ''}</dd></div>}
         </dl>
@@ -388,7 +389,7 @@ function OrgFoto({ src, nama }) {
 function OrgNode({ node }) {
   return (
     <li className="flex flex-col items-center">
-      <article className="w-40 rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm sm:w-44">
+      <article className="w-40 rounded-md border border-slate-200 bg-white p-3 text-center shadow-sm sm:w-44">
         <OrgFoto key={fotoUrl(node.foto) || node.id} src={node.foto} nama={node.nama} />
         <h3 className="mt-2 break-words text-sm font-bold text-slate-900">{node.nama}</h3>
         <p className="break-words text-xs text-red-700">{node.jabatan}</p>
@@ -473,8 +474,8 @@ function InformasiPasienPublik({ alur }) {
                 </header>
                 <div className="space-y-3">
                   {group.items.map((item, index) => (
-                    <article key={item.id} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-bold text-red-700">
+                    <article key={item.id} className="flex gap-3 rounded-md border border-slate-200 bg-white p-4 shadow-sm">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-red-50 text-sm font-bold text-red-700">
                         {index + 1}
                       </span>
                       <div>
@@ -539,7 +540,7 @@ function GaleriPublik({ items }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {galeri.map((item) => (
-        <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <article key={item.id} className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
           <img
             src={fotoUrl(item.foto) || '/image/intro.webp'}
             alt={item.judul}
@@ -564,7 +565,7 @@ function LayananKlinikPublik({ items }) {
         <Link
           key={item.id}
           to={`/layanan/${item.slug}?jenis=klinik`}
-          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-red-200 hover:shadow-lg"
+          className="group overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-red-200 hover:shadow-lg"
         >
           <img
             src={fotoUrl(item.foto) || '/image/intro.webp'}
@@ -628,6 +629,16 @@ export default function KlinikDetail() {
     };
   }, [section]);
 
+  usePageSeo({
+    title: section
+      ? `${section.label} | Klinik PSC 119 Depok`
+      : 'Informasi Klinik | PSC 119 Depok',
+    description:
+      profil?.deskripsi ||
+      `Informasi ${section?.label?.toLowerCase() || 'klinik'}, jadwal dokter, jam operasional, dan layanan Klinik PSC 119 Kota Depok.`,
+    canonicalPath: section ? `/tentang/${section.slug}` : '/tentang/profil-klinik',
+  });
+
   if (!slug) return <Navigate to={menu[0].to} replace />;
   if (pathname.startsWith('/klinik/')) {
     return <Navigate to={`/tentang/${sectionSlug}`} replace />;
@@ -649,7 +660,7 @@ export default function KlinikDetail() {
       next={next}
     >
       {!section ? (
-        <div className="rounded-xl border border-slate-200 p-8 text-center">
+        <div className="rounded-md border border-slate-200 p-8 text-center">
           <p className="font-medium text-slate-700">Halaman tidak ditemukan.</p>
           <Link
             to={menu[0].to}
@@ -660,19 +671,19 @@ export default function KlinikDetail() {
         </div>
       ) : loading ? (
         <div
-          className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700"
+          className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700"
           aria-busy="true"
           aria-live="polite"
         >
           Memuat {section.label.toLowerCase()}...
         </div>
       ) : error ? (
-        <div role="alert" className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded-md border border-red-100 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
       ) : (
         <article>
-          <section className="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#243042] text-white shadow-sm">
+          <section className="mb-8 overflow-hidden rounded-md border border-slate-200 bg-[#243042] text-white shadow-sm">
             <div className="grid gap-5 p-5 sm:p-7 md:grid-cols-[1.4fr_1fr] md:items-end">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-300">Klinik PSC 119</p>
@@ -681,7 +692,7 @@ export default function KlinikDetail() {
               </div>
               <div className="grid grid-cols-2 gap-3 border-t border-white/15 pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
                 <div><p className="text-xs text-slate-400">Alamat</p><p className="mt-1 text-sm font-semibold text-white">{profil?.alamat || 'Kota Depok'}</p></div>
-                <div><p className="text-xs text-slate-400">Kontak</p><a href={`tel:${String(profil?.telepon || '119').replace(/\D/g, '')}`} className="mt-1 block text-sm font-semibold text-red-200 hover:text-white">{profil?.telepon || '119'}</a></div>
+                <div><p className="text-xs text-slate-400">Kontak</p><a href={`tel:${String(profil?.telepon || '119').replace(/\D/g, '') || '119'}`} className="mt-1 block text-sm font-semibold text-red-200 hover:text-white">{profil?.telepon || '119'}</a></div>
               </div>
             </div>
           </section>

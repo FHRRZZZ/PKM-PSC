@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate,Link } from 'react-router-dom';
 import { useAuth } from "../context/AuthContextBaru.jsx"; // Sesuaikan path dengan struktur folder proyek Anda
+import { usePageSeo } from "../utils/seo.js";
 
 export default function LoginPage() {
+  usePageSeo({
+    title: 'Masuk CMS | PSC 119 Depok',
+    description: 'Halaman masuk panel admin CMS PSC 119 Dinas Kesehatan Kota Depok.',
+    noindex: true,
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

@@ -3,10 +3,18 @@ import { Link } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import { getLayananPublik } from '../../api/layanan';
+import { usePageSeo } from '../../utils/seo';
 
 export default function KlinikCatalogPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  usePageSeo({
+    title: 'Katalog Layanan Klinik | PSC 119 Depok',
+    description:
+      'Daftar layanan Klinik PSC 119 Kota Depok seperti Layanan Gigi, Terapi, Laboratorium, Konsultasi Umum, dan layanan kesehatan lainnya.',
+    canonicalPath: '/klinik',
+  });
 
   useEffect(() => {
     getLayananPublik('klinik').then(setItems).finally(() => setLoading(false));
@@ -30,12 +38,12 @@ export default function KlinikCatalogPage() {
         {loading ? <p className="text-sm text-slate-500">Memuat katalog layanan...</p> : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
-              <Link key={item.id} to={`/layanan/${item.slug}`} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-red-200 hover:shadow-xl">
+              <Link key={item.id} to={`/layanan/${item.slug}?jenis=klinik`} className="group rounded-md border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-red-200 hover:shadow-xl">
                 <span className="inline-flex rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-bold text-red-700">Layanan klinik</span>
                 <h3 className="mt-4 text-xl font-bold text-slate-900 group-hover:text-red-700">{item.nama}</h3>
                 <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{item.deskripsi || 'Informasi klinik akan segera dilengkapi.'}</p>
                 <p className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-500">{item.tarif_is_active && item.tarif ? `Tarif mulai Rp${Number(item.tarif).toLocaleString('id-ID')}` : 'Informasi layanan tersedia di klinik'}</p>
-                <span className="mt-4 inline-flex items-center rounded-xl bg-red-700 px-3 py-2 text-sm font-bold text-white transition group-hover:bg-red-800">Lihat layanan →</span>
+                <span className="mt-4 inline-flex items-center rounded-md bg-red-700 px-3 py-2 text-sm font-bold text-white transition group-hover:bg-red-800">Lihat layanan →</span>
               </Link>
             ))}
           </div>

@@ -7,10 +7,11 @@ import { getLayananPublik } from "../api/layanan";
 import { getGaleriPSC } from "../api/galeriPsc";
 import { getUlasan } from "../api/ulasan";
 import { getHomepageIntros } from "../api/homepageIntro";
-import { alurApi, dokterApi, getProfil, jamApi, jadwalApi } from "../api/klinik";
-import { formatJam, groupAlurBerobat, namaHariIni, normalHari, statusBuka, toArray, useNow } from "../pages/klinik/KlinikUtils";
+import { alurApi, dokterApi, getProfil } from "../api/klinik";
+import { groupAlurBerobat, toArray } from "../pages/klinik/KlinikUtils";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import { usePageSeo } from "../utils/seo";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const WHATSAPP_AMBULANS_URL = 'https://wa.me/6285161308250?text=Halo%2C%20saya%20ingin%20memesan%20ambulans.';
@@ -130,13 +131,12 @@ function Reveal({ children, className = "", delay = 0, from = "up" }) {
 
 export default function DashboardPage() {
   const [services, setServices] = useState([]);
+  const [clinicServices, setClinicServices] = useState([]);
   const [news, setNews] = useState([]);
   const [contact, setContact] = useState(null);
   const [clinic, setClinic] = useState(null);
   const [introSlides, setIntroSlides] = useState([{ ...DEFAULT_INTRO, id: 'default' }]);
-  const [clinicHours, setClinicHours] = useState([]);
   const [clinicDoctors, setClinicDoctors] = useState([]);
-  const [clinicSchedule, setClinicSchedule] = useState([]);
   const [alurItems, setAlurItems] = useState([]);
   const [alurError, setAlurError] = useState("");
   const [contentError, setContentError] = useState("");
@@ -151,21 +151,28 @@ export default function DashboardPage() {
   const [activeAlurCategory, setActiveAlurCategory] = useState(0);
   const introCarouselRef = useRef(null);
   const alurCarouselRef = useRef(null);
-  const now = useNow();
 
   const [selectedGaleri, setSelectedGaleri] = useState(null);
   const selectedService = services[activeService];
   const hotlineNumber = String(contact?.hotline || '').replace(/[^\d+]/g, '');
   const hotlineHref = hotlineNumber ? `tel:${hotlineNumber}` : '';
 
+  usePageSeo({
+    title: 'PSC 119 Depok | Layanan Ambulans & Kegawatdaruratan Medis 24 Jam',
+    description:
+      'UPTD PSC 119 Dinas Kesehatan Kota Depok. Layanan ambulans, evakuasi kegawatdaruratan medis 24 jam, panggilan darurat 119, alur berobat, dan layanan klinik Kota Depok.',
+    canonicalPath: '/',
+  });
+
 
   useEffect(() => {
     let mounted = true;
 
-    Promise.all([getLayananPublik(), getBeritaPublik(), getKontak()])
-      .then(([serviceData, newsData, contactData]) => {
+    Promise.all([getLayananPublik(), getLayananPublik('klinik'), getBeritaPublik(), getKontak()])
+      .then(([serviceData, clinicServiceData, newsData, contactData]) => {
         if (!mounted) return;
         setServices(Array.isArray(serviceData) ? serviceData : []);
+        setClinicServices(Array.isArray(clinicServiceData) ? clinicServiceData : []);
         setNews(Array.isArray(newsData) ? newsData : []);
         setContact(Array.isArray(contactData) ? contactData[0] || null : null);
       })
@@ -174,13 +181,11 @@ export default function DashboardPage() {
       });
 
     const loadClinicData = () => {
-      Promise.all([getProfil(), jamApi.list(), dokterApi.list(), jadwalApi.list()])
-        .then(([clinicData, hoursData, doctorsData, scheduleData]) => {
+      Promise.all([getProfil(), dokterApi.list()])
+        .then(([clinicData, doctorsData]) => {
           if (!mounted) return;
           setClinic(clinicData || null);
-          setClinicHours(toArray(hoursData));
           setClinicDoctors(toArray(doctorsData).filter((doctor) => doctor.is_active !== false));
-          setClinicSchedule(toArray(scheduleData).filter((schedule) => schedule.is_active !== false));
         })
         .catch(() => {
           // Section Klinik tetap tampil dengan fallback meskipun data CMS belum tersedia.
@@ -253,12 +258,6 @@ export default function DashboardPage() {
     return () => window.clearInterval(timer);
   }, [heroSlides.length]);
 
-  const clinicStatus = statusBuka(clinicHours, now);
-  const todayClinicHours = clinicHours.filter((row) => normalHari(row.hari) === namaHariIni(now));
-  const todayClinicSchedule = clinicSchedule
-    .filter((row) => normalHari(row.hari) === namaHariIni(now))
-    .sort((a, b) => String(a.jam_mulai).localeCompare(String(b.jam_mulai)));
-  const scheduleCount = clinicSchedule.length;
   const alurGroups = useMemo(() => groupAlurBerobat(alurItems), [alurItems]);
   const heroSlide = heroSlides[activeHero];
   const heroBackground = heroSlide?.background_image ? getImageUrl(heroSlide.background_image) : null;
@@ -467,6 +466,8 @@ export default function DashboardPage() {
                   <img
                     src={getIntroImageUrl(item.image)}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="h-64 w-full object-contain md:h-80"
                   />
                 </div>
@@ -593,6 +594,8 @@ export default function DashboardPage() {
                 <img
                   src={getImageUrl(selectedService.foto)}
                   alt={selectedService.nama}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full min-h-48 w-full object-cover"
                   onError={(event) => {
                     event.currentTarget.style.display = "none";
@@ -648,103 +651,83 @@ export default function DashboardPage() {
                 <img
                   src={getImageUrl(clinic.foto)}
                   alt={clinic.nama || 'Klinik PSC 119'}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover opacity-75"
                 />
               ) : (
                 <img
                   src="/image/intro.webp"
                   alt="Fasilitas PSC 119"
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover opacity-60"
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#182333] via-[#182333]/25 to-transparent" />
               <div className="absolute bottom-0 left-0 p-6 text-white sm:p-8">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-red-200">Katalog klinik</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-red-200">Layanan klinik</p>
                 <h2 className="max-w-sm text-2xl font-bold leading-tight sm:text-3xl">
-                  Pilih klinik sesuai kebutuhanmu
+                  Pilih layanan klinik sesuai kebutuhanmu
                 </h2>
                 <p className="mt-2 max-w-sm text-sm leading-6 text-white/80">
-                  Lihat informasi setiap klinik PSC 119 secara lengkap dalam satu tempat.
+                  Lihat informasi dan detail setiap layanan klinik PSC 119 secara terpisah.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-md bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700">Informasi klinik</p>
-                  <h2 className="mt-2 text-2xl font-bold text-slate-900">Pilih klinik sebelum melihat detail</h2>
-                </div>
-                {false && clinicStatus && (
-                  <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${clinicStatus.buka ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
-                    <span className={`h-2 w-2 rounded-full ${clinicStatus.buka ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                    {clinicStatus.buka ? 'Buka sekarang' : 'Tutup sekarang'}
-                  </span>
-                )}
-              </div>
-
-              <div className="grid gap-5 py-6 sm:grid-cols-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Profil klinik</p>
-                  {false && todayClinicHours.length ? todayClinicHours.map((row) => (
-                    <p key={row.id} className="mt-1 text-sm font-semibold text-slate-800">
-                      {row.is_tutup ? 'Tutup' : `${formatJam(row.jam_buka)} – ${formatJam(row.jam_tutup)}`}
-                    </p>
-                  )) : <p className="mt-1 text-sm text-slate-500">Lihat jadwal lengkap</p>}
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Tenaga medis</p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900 hidden">{clinicDoctors.length || '—'}</p><p className="mt-1 text-sm font-semibold text-slate-800">Per klinik</p>
-                  <p className="text-xs text-slate-500">dokter terdaftar</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Jadwal praktik</p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900 hidden">{scheduleCount || '—'}</p><p className="mt-1 text-sm font-semibold text-slate-800">Per klinik</p>
-                  <p className="text-xs text-slate-500">sesi tersedia</p>
-                </div>
-              </div>
-
-              <div className="border-t border-slate-200 pt-5">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Jadwal praktik hari ini · {namaHariIni(now)}
-                  </p>
-                  <span className="text-xs text-slate-400">
-                    diperbarui otomatis
+            <div className="flex flex-col justify-between rounded-md bg-white p-6 shadow-sm sm:p-8">
+              <div>
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700">Layanan klinik</p>
+                    <h2 className="mt-2 text-2xl font-bold text-slate-900">Detail per layanan klinik</h2>
+                  </div>
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                    {clinicServices.length} layanan
                   </span>
                 </div>
-                {false && todayClinicSchedule.length ? (
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {todayClinicSchedule.slice(0, 4).map((schedule) => (
-                      <li key={schedule.id} className="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-2.5 text-sm">
-                        <span className="min-w-0 truncate font-medium text-slate-800">
-                          {schedule.dokter?.nama || 'Dokter Klinik'}
-                        </span>
-                        <span className="shrink-0 text-xs font-semibold text-red-700">
-                          {formatJam(schedule.jam_mulai)} – {formatJam(schedule.jam_selesai)}
-                        </span>
-                      </li>
+
+                {clinicServices.length > 0 ? (
+                  <div className="grid gap-3 py-5 sm:grid-cols-2">
+                    {clinicServices.slice(0, 4).map((service) => (
+                      <div
+                        key={service.id}
+                        className="flex flex-col justify-between rounded-md border border-slate-200 bg-slate-50/60 p-4 transition hover:border-red-200 hover:bg-white"
+                      >
+                        <div>
+                          <h3 className="text-sm font-bold text-slate-900">{service.nama}</h3>
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-600">
+                            {service.deskripsi || 'Informasi layanan tersedia di halaman detail.'}
+                          </p>
+                          {service.tarif_is_active && service.tarif !== null && service.tarif !== '' && (
+                            <p className="mt-2 text-xs font-semibold text-slate-700">
+                              Tarif mulai Rp{Number(service.tarif).toLocaleString('id-ID')}
+                            </p>
+                          )}
+                        </div>
+                        <Link
+                          to={`/layanan/${service.slug}?jenis=klinik`}
+                          className="mt-3 inline-flex items-center text-xs font-bold text-red-700 transition hover:text-red-800"
+                        >
+                          Lihat detail →
+                        </Link>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 ) : (
-                  <p className="mt-3 rounded-md bg-slate-50 px-3 py-3 text-sm text-slate-500">
-                    Belum ada jadwal praktik yang diinput untuk hari ini.
+                  <p className="my-5 rounded-md bg-slate-50 px-4 py-4 text-sm text-slate-500">
+                    Belum ada layanan klinik yang tersedia.
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to="/tentang/profil-klinik"
-                  className="inline-flex items-center rounded-md bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800"
-                >
-                  Lihat detail klinik
-                </Link>
+              <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
                 <Link
                   to="/klinik"
-                  className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:text-red-700"
+                  className="inline-flex items-center rounded-md bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800"
                 >
-                  Lihat layanan klinik
+                  Lihat semua layanan klinik
                 </Link>
               </div>
             </div>
@@ -872,12 +855,12 @@ export default function DashboardPage() {
               <Reveal>
                 <SectionTitle light>Berita &amp; Informasi Edukasi</SectionTitle>
               </Reveal>
-              <a
-                href="/berita"
+              <Link
+                to="/berita"
                 className="text-xs font-semibold text-white hover:underline"
               >
                 Lihat Semua Berita →
-              </a>
+              </Link>
             </div>
 
             <div
@@ -889,6 +872,13 @@ export default function DashboardPage() {
                     key={item.id}
                     className="relative flex aspect-[3/4] w-[calc(50%-6px)] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-md bg-gradient-to-b from-slate-500 to-slate-900 p-3.5 shadow-lg lg:w-[calc(25%-9px)]"
                   >
+                    {item.slug && (
+                      <Link
+                        to={`/berita/${item.slug}`}
+                        aria-label={item.judul}
+                        className="absolute inset-0 z-10"
+                      />
+                    )}
                     {item.foto && (
                       <img
                         src={getImageUrl(item.foto)}

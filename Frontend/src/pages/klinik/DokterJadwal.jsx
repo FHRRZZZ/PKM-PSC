@@ -236,7 +236,7 @@ export default function DokterJadwal() {
               {filteredDokter.map((d) => (
                 <article
                   key={d.id}
-                  className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                  className="flex min-w-0 flex-col rounded-md border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
                 >
                   <div className="flex min-w-0 flex-1 gap-4 p-4 sm:p-5">
                     <Thumb src={d.foto} alt={d.nama} className="h-20 w-20" />
@@ -265,7 +265,7 @@ export default function DokterJadwal() {
             hint={dokter.length === 0 ? 'Tambahkan dokter terlebih dahulu.' : 'Tambahkan jadwal pertama.'}
           />
         ) : (
-          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="divide-y divide-slate-100 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
             {sortedJadwal.map((j) => (
               <div
                 key={j.id}

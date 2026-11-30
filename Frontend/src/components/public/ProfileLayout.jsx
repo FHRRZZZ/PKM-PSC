@@ -45,10 +45,10 @@ export default function ProfileLayout({ title, crumbs = [], menu = [], prev, nex
             <nav
               aria-label="Menu halaman"
               className={menuHorizontal
-                ? '-mx-4 flex gap-2 overflow-x-auto border-y border-slate-200 bg-white px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:px-3'
+                ? '-mx-4 flex gap-2 overflow-x-auto border-y border-slate-200 bg-white px-4 py-3 sm:mx-0 sm:rounded-md sm:border sm:px-3'
                 : '-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 lg:sticky lg:top-24 lg:mx-0 lg:block lg:max-h-[70vh] lg:space-y-3 lg:overflow-y-auto lg:px-0 lg:pb-0'}
             >
-              {!menuHorizontal && <div className="mb-4 hidden rounded-2xl bg-[#182433] p-5 text-white shadow-lg shadow-slate-900/10 lg:block">
+              {!menuHorizontal && <div className="mb-4 hidden rounded-md bg-[#182433] p-5 text-white shadow-lg shadow-slate-900/10 lg:block">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-300">PSC Kota Depok</p>
                 <p className="mt-2 text-sm font-semibold leading-5">Informasi Klinik</p>
                 <p className="mt-1 text-xs leading-5 text-slate-300">Pilih informasi yang ingin Anda lihat.</p>
@@ -58,7 +58,7 @@ export default function ProfileLayout({ title, crumbs = [], menu = [], prev, nex
                   key={m.to}
                   to={m.to}
                   className={({ isActive }) =>
-                    `group flex shrink-0 items-center gap-3 rounded-2xl border px-3 py-3 text-sm transition-all ${menuHorizontal ? 'min-w-[180px] sm:min-w-0 sm:flex-1 sm:justify-center' : 'lg:w-full lg:px-4 lg:py-4'} ${
+                    `group flex shrink-0 items-center gap-3 rounded-md border px-3 py-3 text-sm transition-all ${menuHorizontal ? 'min-w-[180px] sm:min-w-0 sm:flex-1 sm:justify-center' : 'lg:w-full lg:px-4 lg:py-4'} ${
                       isActive
                         ? 'border-red-200 bg-red-50 font-semibold text-red-700 shadow-sm'
                         : 'border-slate-200 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-red-100 hover:text-red-700 hover:shadow-sm'
@@ -68,7 +68,7 @@ export default function ProfileLayout({ title, crumbs = [], menu = [], prev, nex
                   {({ isActive }) => (
                     <>
                       <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                           isActive ? 'bg-red-700 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-red-50 group-hover:text-red-700'
                         }`}
                       >

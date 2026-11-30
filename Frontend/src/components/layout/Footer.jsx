@@ -15,18 +15,18 @@ export default function Footer({ contact }) {
         title: "Siapa Kami?",
         items: [
           { label: "Tentang Kami", href: "/tentang" },
-          { label: "Tim Medis & Kru", href: "/tentang" },
+          { label: "Tim Medis & Kru", href: "/tentang/dokter-jadwal" },
           { label: "Layanan Ambulans", href: "/layanan" },
           { label: "Mitra & Jejaring RS", href: "/layanan" },
-          { label: "Standar Pelayanan", href: "#kontak" },
+          { label: "Standar Pelayanan", href: "/panduan/alur-berobat" },
         ],
       },
       {
         title: "Tautan Cepat",
         items: [
           { label: "Berita Terkini", href: "#berita" },
-          { label: "Edukasi P3K & CPR", href: "#berita" },
-          { label: "Tanya Jawab (FAQ)", href: "#kontak" },
+          { label: "Edukasi P3K & CPR", href: "/berita" },
+          { label: "Tanya Jawab (FAQ)", href: "/panduan/faq" },
           { label: "Hubungi Kami", href: "#kontak" },
           { label: "Alur Rujukan Pasien", href: "#layanan" },
         ],
@@ -161,7 +161,7 @@ export default function Footer({ contact }) {
                 <div>
                   <span className="block text-xs font-medium text-slate-400">Hotline / Telp:</span>
                   <a
-                    href={`tel:${String(contact?.hotline || contact?.no_darurat || "119").replace(/\D/g, "")}`}
+                    href={`tel:${String(contact?.hotline || contact?.no_darurat || "119").replace(/\D/g, "") || "119"}`}
                     className="font-mono text-xs font-semibold text-slate-200 transition-colors hover:text-white"
                   >
                     {contact?.hotline || contact?.no_darurat || "119"}
@@ -175,7 +175,7 @@ export default function Footer({ contact }) {
           <div className="space-y-4 md:col-span-2 lg:col-span-3">
             <h3 className={headingCls}>Lokasi Posko Siaga</h3>
 
-            <div className="relative overflow-hidden rounded-xl border border-slate-600/60 bg-slate-800 shadow-md">
+            <div className="relative overflow-hidden rounded-md border border-slate-600/60 bg-slate-800 shadow-md">
               <iframe
                 title="Lokasi PSC 119 Dinas Kesehatan Kota Depok"
                 src={MAP_EMBED_URL}

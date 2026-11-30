@@ -124,7 +124,7 @@ export default function KontakPage() {
         {/* Form */}
         <form
           onSubmit={handleSubmit}
-          className="w-full space-y-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+          className="w-full space-y-6 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
         >
           <h2 className="border-b border-slate-100 pb-4 text-sm font-bold tracking-wide text-red-800">
             PARAMETER SALURAN DARURAT
@@ -152,7 +152,7 @@ export default function KontakPage() {
                   placeholder={placeholder}
                   required
                   disabled={loading || saving}
-                  className="mt-2 block w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal text-slate-700 outline-none transition-colors focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-2 block w-full min-w-0 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal text-slate-700 outline-none transition-colors focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </label>
             ))}
@@ -163,7 +163,7 @@ export default function KontakPage() {
             <button
               type="button"
               onClick={() => setFormData(initialForm)}
-              className="w-full rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="w-full rounded-md border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               disabled={loading || saving}
             >
               Reset
@@ -171,7 +171,7 @@ export default function KontakPage() {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-red-800 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="w-full rounded-md bg-red-800 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               disabled={loading || saving}
             >
               {loading

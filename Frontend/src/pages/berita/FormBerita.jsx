@@ -224,13 +224,13 @@ export default function FormBerita() {
         </div>
 
         {loading ? (
-          <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
+          <div className="mb-6 rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
             Memuat data berita...
           </div>
         ) : (
           <form
             onSubmit={submit}
-            className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="min-w-0 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
           >
             <div className="grid min-w-0 grid-cols-1 gap-7 lg:grid-cols-2 lg:gap-8">
               {/* Informasi Berita */}
@@ -241,7 +241,7 @@ export default function FormBerita() {
                     value={form.judul}
                     onChange={change('judul')}
                     required
-                    className="mt-2 w-full min-w-0 rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                    className="mt-2 w-full min-w-0 rounded-md border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                     placeholder="Masukkan judul berita"
                   />
                 </label>
@@ -253,7 +253,7 @@ export default function FormBerita() {
                       type="date"
                       value={form.tanggal_terbit}
                       onChange={change('tanggal_terbit')}
-                      className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-3 pr-10 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                      className="w-full min-w-0 rounded-md border border-slate-200 px-3 py-3 pr-10 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                     />
                     <Calendar className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 sm:right-4" />
                   </div>
@@ -270,7 +270,7 @@ export default function FormBerita() {
                       value={form.kategori_id}
                       onChange={change('kategori_id')}
                       required
-                      className="w-full min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                      className="w-full min-w-0 flex-1 rounded-md border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                     >
                       <option value="">Pilih kategori</option>
                       {categories.map((category) => (
@@ -298,7 +298,7 @@ export default function FormBerita() {
                     onChange={change('deskripsi')}
                     required
                     rows={7}
-                    className="mt-2 w-full min-w-0 resize-y rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
+                    className="mt-2 w-full min-w-0 resize-y rounded-md border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10 sm:px-4"
                     placeholder="Tuliskan ringkasan berita..."
                   />
                 </label>
@@ -314,18 +314,18 @@ export default function FormBerita() {
                     </span>
                   </label>
 
-                  <div className="mt-2 flex min-h-[220px] w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 text-center sm:min-h-[280px] sm:p-5">
+                  <div className="mt-2 flex min-h-[220px] w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-slate-200 bg-slate-50 p-4 text-center sm:min-h-[280px] sm:p-5">
                     {form.foto ? (
                       <img
                         src={URL.createObjectURL(form.foto)}
                         alt="Preview berita"
-                        className="max-h-56 max-w-full rounded-lg object-contain"
+                        className="max-h-56 max-w-full rounded-md object-contain"
                       />
                     ) : form.fotoUrl ? (
                       <img
                         src={`${API_URL}${form.fotoUrl}`}
                         alt="Foto berita saat ini"
-                        className="max-h-56 max-w-full rounded-lg object-contain"
+                        className="max-h-56 max-w-full rounded-md object-contain"
                       />
                     ) : (
                       <>
@@ -348,12 +348,12 @@ export default function FormBerita() {
                           foto: event.target.files?.[0] || null,
                         }))
                       }
-                      className="mt-4 w-full max-w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
+                      className="mt-4 w-full max-w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
                     />
                   </div>
                 </div>
 
-                <label className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 text-sm font-semibold sm:p-4">
+                <label className="flex min-w-0 items-center justify-between gap-3 rounded-md border border-slate-100 bg-slate-50 p-3 text-sm font-semibold sm:p-4">
                   <span className="min-w-0">
                     Tampilkan di website
                     <span className="mt-1 block text-xs font-normal text-slate-500">
@@ -402,7 +402,7 @@ export default function FormBerita() {
       {/* Modal Kategori */}
       {categoryOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-5">
-          <div className="my-auto flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+          <div className="my-auto flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-md bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5">
               <h2 className="text-base font-bold text-slate-900 sm:text-lg">
                 Kelola Kategori Berita
@@ -411,7 +411,7 @@ export default function FormBerita() {
               <button
                 type="button"
                 onClick={closeCategoryModal}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 hover:bg-slate-100"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xl text-slate-500 hover:bg-slate-100"
                 aria-label="Tutup"
               >
                 &times;
@@ -427,7 +427,7 @@ export default function FormBerita() {
                   value={categoryName}
                   onChange={(event) => setCategoryName(event.target.value)}
                   placeholder="Nama kategori"
-                  className="w-full min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
+                  className="w-full min-w-0 flex-1 rounded-md border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-red-500"
                   required
                 />
 
@@ -436,7 +436,7 @@ export default function FormBerita() {
                 </Button>
               </form>
 
-              <div className="mt-5 max-h-64 overflow-y-auto rounded-xl border border-slate-200">
+              <div className="mt-5 max-h-64 overflow-y-auto rounded-md border border-slate-200">
                 {categories.length > 0 ? (
                   <div className="divide-y divide-slate-100">
                     {categories.map((category) => (

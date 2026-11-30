@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
 import { getBeritaPublikBySlug } from '../../api/berita';
-import { BeritaFoto, formatTanggal } from './BeritaUtils';
+import { BeritaFoto, formatTanggal, fotoUrl } from './BeritaUtils';
+import { usePageSeo } from '../../utils/seo';
 
 function TombolBagikan({ judul }) {
   const [tersalin, setTersalin] = useState(false);
@@ -77,6 +78,38 @@ export default function BeritaDetailPublikPage() {
     muat();
   }, [muat]);
 
+  const articleImage = berita?.foto ? fotoUrl(berita.foto) : '/image/logo.png';
+  const articleJsonLd = useMemo(
+    () =>
+      berita
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'NewsArticle',
+            headline: berita.judul,
+            description: berita.deskripsi,
+            image: articleImage ? [articleImage] : undefined,
+            datePublished: berita.tanggal_terbit || berita.createdAt,
+            dateModified: berita.updatedAt || berita.tanggal_terbit || berita.createdAt,
+            publisher: {
+              '@type': 'Organization',
+              name: 'UPTD PSC 119 Dinas Kesehatan Kota Depok',
+            },
+          }
+        : null,
+    [berita, articleImage]
+  );
+
+  usePageSeo({
+    title: berita ? `${berita.judul} | Berita PSC 119 Depok` : 'Berita | PSC 119 Depok',
+    description:
+      berita?.deskripsi ||
+      'Berita dan edukasi kesehatan resmi dari PSC 119 Dinas Kesehatan Kota Depok.',
+    image: articleImage || '/image/logo.png',
+    type: berita ? 'article' : 'website',
+    noindex: tidakDitemukan,
+    jsonLd: articleJsonLd,
+  });
+
   return (
     <ProfileLayout
       title="Berita"
@@ -93,7 +126,7 @@ export default function BeritaDetailPublikPage() {
 
       {loading && (
         <div
-          className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700"
+          className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700"
           aria-busy="true"
           aria-live="polite"
         >
@@ -102,12 +135,12 @@ export default function BeritaDetailPublikPage() {
       )}
 
       {!loading && error && (
-        <div role="alert" className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded-md border border-red-100 bg-red-50 p-4 text-sm text-red-700">
           <p>{error}</p>
           <button
             type="button"
             onClick={muat}
-            className="mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+            className="mt-3 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
           >
             Coba lagi
           </button>
@@ -115,7 +148,7 @@ export default function BeritaDetailPublikPage() {
       )}
 
       {!loading && tidakDitemukan && (
-        <div className="rounded-xl border border-slate-200 p-8 text-center">
+        <div className="rounded-md border border-slate-200 p-8 text-center">
           <p className="font-medium text-slate-700">Berita tidak ditemukan.</p>
           <p className="mt-1 text-sm text-slate-500">
             Berita ini mungkin sudah dihapus atau belum diterbitkan.
@@ -144,7 +177,7 @@ export default function BeritaDetailPublikPage() {
           </time>
 
           <div className="mt-6">
-            <BeritaFoto foto={berita.foto} alt={berita.judul} className="aspect-video w-full rounded-xl" />
+            <BeritaFoto foto={berita.foto} alt={berita.judul} className="aspect-video w-full rounded-md" />
           </div>
 
           <p className="mt-6 whitespace-pre-line break-words text-base leading-relaxed text-slate-700">

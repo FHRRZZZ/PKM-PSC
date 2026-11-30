@@ -21,7 +21,7 @@ export default function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="my-auto w-full max-w-md rounded-xl bg-white p-4 shadow-xl sm:p-6"
+        className="my-auto w-full max-w-md rounded-md bg-white p-4 shadow-xl sm:p-6"
       >
         <h2
           id="confirm-dialog-title"
@@ -38,7 +38,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-gray-100 sm:w-auto"
+            className="w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-gray-100 sm:w-auto"
           >
             {cancelText}
           </button>
@@ -46,7 +46,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-colors ${confirmStyle} sm:w-auto`}
+            className={`w-full rounded-md px-4 py-2.5 text-sm font-medium text-white transition-colors ${confirmStyle} sm:w-auto`}
           >
             {confirmText}
           </button>

@@ -6,7 +6,7 @@ export const Button = ({
   ...props
 }) => {
   const baseStyles =
-    "inline-flex max-w-full items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex max-w-full items-center justify-center gap-2 rounded-md font-semibold transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
   const variants = {
     darurat:

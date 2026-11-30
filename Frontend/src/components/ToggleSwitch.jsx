@@ -7,7 +7,7 @@ const ToggleSwitch = ({
 }) => {
   if (size === "large") {
     return (
-      <div className="flex w-full flex-col gap-3 rounded-2xl bg-[#F5F5F5] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5">
+      <div className="flex w-full flex-col gap-3 rounded-md bg-[#F5F5F5] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5">
         {/* Informasi */}
         <div className="min-w-0 flex-1">
           <h4 className="break-words text-sm font-bold text-gray-900">

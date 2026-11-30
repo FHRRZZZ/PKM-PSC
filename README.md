@@ -1,75 +1,155 @@
-# PKM PSC
+# Portal Web & CMS UPTD PSC 119 Kota Depok
 
-Repositori aplikasi PKM PSC. Saat ini proyek berisi scaffold frontend React + Vite dan dependensi awal untuk backend Node.js/Express dengan Sequelize dan MySQL.
+Sistem informasi publik dan Content Management System (CMS) untuk **UPTD Public Safety Center (PSC) 119 Dinas Kesehatan Kota Depok**. Aplikasi ini menyediakan informasi layanan kegawatdaruratan medis 24 jam, layanan ambulans, katalog layanan klinik, panduan pertolongan pertama, berita edukasi, serta panel admin terpadu untuk pengelolaan konten.
 
-> **Status pengembangan:** frontend masih menggunakan halaman contoh bawaan React + Vite. Backend menyediakan API Express untuk autentikasi admin, berita, kategori berita, FAQ, layanan, dan kontak.
+---
+
+## Fitur Utama
+
+### Halaman Publik
+- **Beranda & Hero Slider**: Informasi layanan darurat 119, pencarian layanan, dan statistik layanan.
+- **Layanan & Katalog Klinik**: Detail setiap layanan kegawatdaruratan dan layanan klinik secara terpisah, lengkap dengan informasi jadwal dokter, jam operasional, dan struktur organisasi.
+- **Panduan & FAQ**: Alur berobat, panduan pertolongan pertama, dan daftar pertanyaan yang sering diajukan.
+- **Berita & Galeri Kegiatan**: Artikel edukasi kesehatan, informasi terkini, serta galeri dokumentasi PSC 119.
+- **Optimasi SEO & Performa**: Meta tag dinamis per rute, Open Graph, Twitter Card, JSON-LD (`EmergencyService`, `Service`, `NewsArticle`, `FAQPage`), `robots.txt`, serta code-splitting berbasis rute.
+
+### Panel Admin (CMS)
+- **Autentikasi & Otorisasi Berbasis Peran**: Login berbasis JWT dengan pemisahan hak akses (`admin` dan `superadmin`).
+- **Manajemen Konten**: Pengelolaan Hero, Intro, Layanan, Klinik, Dokter & Jadwal, Berita & Kategori, Galeri, Ulasan, FAQ, dan Kontak.
+- **Log Aktivitas**: Pencatatan aktivitas pengelolaan konten oleh admin (khusus `superadmin`).
+
+---
 
 ## Teknologi
 
-- Frontend: React 19, Vite 8
-- Backend: Node.js, Express 5, Sequelize 6, MySQL2
+| Bagian | Teknologi |
+|---|---|
+| Frontend | React 19, Vite 8, React Router DOM 7, Tailwind CSS 4 |
+| Backend | Node.js, Express 5, Sequelize 6, MySQL2 |
+| Keamanan & Upload | JSON Web Token (JWT), Bcrypt, Multer, CORS |
 
-## Persyaratan
+---
 
-- Node.js dan npm
-- MySQL diperlukan untuk menjalankan API backend
+## Struktur Direktori
 
-## Menjalankan frontend
+```text
+PKM_PSC/
+├── Backend/
+│   ├── config/          # Konfigurasi database & Sequelize
+│   ├── controllers/     # Logika endpoint API
+│   ├── middleware/      # Autentikasi JWT, otorisasi role, & upload file
+│   ├── models/          # Definisi model database Sequelize
+│   ├── routes/          # Routing REST API
+│   ├── scripts/         # Skrip seeder (admin, demo, klinik)
+│   ├── test/            # Unit/integration test backend
+│   ├── uploads/         # Direktori penyimpanan media unggahan
+│   └── server.js        # Entry point server Express
+├── Frontend/
+│   ├── public/          # Aset statis (logo, favicon, robots.txt, gambar)
+│   ├── src/
+│   │   ├── components/  # Komponen UI reusable, layout, & halaman panduan
+│   │   ├── context/     # Auth context
+│   │   ├── pages/       # Halaman publik & modul CMS admin
+│   │   ├── services/    # Klien HTTP API
+│   │   └── utils/       # Utilitas SEO & helper lainnya
+│   └── vite.config.js   # Konfigurasi build & chunking Vite
+└── package.json         # Skrip orkestrasi root (backend & frontend)
+```
+
+---
+
+## Prasyarat
+
+- **Node.js** (disarankan versi 20 LTS atau lebih baru)
+- **npm**
+- **MySQL** / MariaDB aktif (misalnya melalui Laragon atau MySQL Server)
+
+---
+
+## Instalasi & Menjalankan Aplikasi
+
+### 1. Kloning Repositori & Instalasi Dependensi
 
 Dari direktori root repositori:
 
 ```bash
-cd Frontend
 npm install
+npm install --prefix Backend
+npm install --prefix Frontend
+```
+
+### 2. Konfigurasi Environment Backend
+
+Salin berkas contoh environment dan sesuaikan kredensial MySQL serta `JWT_SECRET`:
+
+```bash
+cp Backend/.env.example Backend/.env
+```
+
+Pastikan database MySQL yang namanya sesuai dengan `DB_NAME` pada `Backend/.env` sudah dibuat.
+
+### 3. Inisialisasi Data Awal (Opsional)
+
+Untuk membuat akun `superadmin` pertama dan mengisi data awal:
+
+```bash
+npm run seed:admin --prefix Backend
+npm run seed:demo --prefix Backend
+npm run seed:clinics --prefix Backend
+```
+
+`seed:admin` membaca variabel `ADMIN_USERNAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` dari `Backend/.env` tanpa menimpa akun yang sudah ada.
+
+### 4. Menjalankan Mode Development
+
+Jalankan backend dan frontend secara bersamaan dari root:
+
+```bash
 npm run dev
 ```
 
-Buka alamat lokal yang ditampilkan Vite di terminal.
-
-Perintah frontend lainnya:
+Atau jalankan secara terpisah:
 
 ```bash
-npm run build    # Membuat build produksi di Frontend/dist
-npm run preview  # Meninjau build produksi secara lokal
-npm run lint     # Menjalankan ESLint
+npm run backend    # Server Express (default: http://localhost:5000)
+npm run frontend   # Vite dev server (default: http://localhost:5173)
 ```
 
-## Backend
+---
 
-Salin `Backend/.env.example` menjadi `Backend/.env`, lalu isi konfigurasi MySQL dan `JWT_SECRET`. Siapkan database MySQL yang namanya sesuai dengan `DB_NAME`.
+## Build & Produksi
+
+Untuk membuat build produksi frontend dan meninjaunya secara lokal:
 
 ```bash
-cd Backend
-npm install
-npm run seed:admin
+npm run build
 npm start
 ```
 
-`npm run seed:admin` membuat akun superadmin pertama dari variabel `ADMIN_USERNAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` tanpa mengubah akun yang sudah ada. Server tersedia di `http://localhost:5000` secara default; pemeriksaan kesiapan tersedia di `GET /api/health`.
+- `npm run build`: Menghasilkan berkas statis teroptimasi di `Frontend/dist`.
+- `npm start`: Menjalankan server produksi backend dan `vite preview` frontend secara bersamaan.
 
-### Endpoint API
+---
 
-| Resource | Baca publik | Kelola (Bearer token) |
+## Perintah Lainnya
+
+| Perintah | Keterangan |
+|---|---|
+| `npm run lint --prefix Frontend` | Menjalankan pemeriksaan ESLint pada kode frontend |
+| `npm test --prefix Backend` | Menjalankan pengujian backend (`node --test`) |
+| `npm run preview --prefix Frontend` | Meninjau hasil build produksi frontend pada port `4173` |
+
+---
+
+## Ringkasan Endpoint API
+
+Pemeriksaan kesehatan server tersedia pada `GET /api/health`.
+
+| Resource | Akses Publik | Akses Admin (Bearer Token) |
 |---|---|---|
 | Auth | `POST /api/auth/login` | `GET /api/auth/me` |
-| Akun admin | — | `GET/POST /api/admins`, `PUT/DELETE /api/admins/:id` (khusus `superadmin`) |
-| Berita | `GET /api/berita`, `GET /api/berita/:id`, `GET /api/berita/slug/:slug` | `GET /api/berita/admin[/:id]`, `POST /api/berita`, `PUT/DELETE /api/berita/:id` |
-| Kategori berita | `GET /api/berita/kategori`, `GET /api/berita/kategori/:id` | `POST /api/berita/kategori`, `PUT/DELETE /api/berita/kategori/:id` |
-| FAQ | `GET /api/faq`, `GET /api/faq/:id` | `GET /api/faq/admin[/:id]`, `POST /api/faq`, `PUT/DELETE /api/faq/:id` |
-| Layanan | `GET /api/layanan`, `GET /api/layanan/:id`, `GET /api/layanan/slug/:slug` | `GET /api/layanan/admin[/:id]`, `POST /api/layanan`, `PUT/DELETE /api/layanan/:id` |
-| Kontak | `GET /api/kontak`, `GET /api/kontak/:id` | `POST /api/kontak`, `PUT/DELETE /api/kontak/:id` |
-
-Endpoint baca publik berita hanya menampilkan berita berstatus `terbit`; FAQ dan layanan publik hanya menampilkan data aktif. Operasi konten memerlukan token `admin` atau `superadmin`; pengelolaan akun admin hanya dapat dilakukan oleh `superadmin`. Token diverifikasi terhadap akun dan role terkini di database.
-
-## Struktur direktori
-
-```text
-.
-├── Backend/       # Manifest dan dependensi backend
-└── Frontend/      # Aplikasi React + Vite
-    └── src/       # Kode sumber frontend
-```
-
-## Pengujian
-
-Belum tersedia skrip pengujian otomatis. Pemeriksaan kualitas frontend dapat dijalankan dengan `npm run lint` dari direktori `Frontend`.
+| Akun Admin | - | `GET`, `POST`, `PUT`, `DELETE /api/admins` (khusus `superadmin`) |
+| Berita & Kategori | `GET /api/berita`, `GET /api/berita/slug/:slug`, `GET /api/berita/kategori` | `GET /api/berita/admin`, `POST`, `PUT`, `DELETE /api/berita` |
+| Layanan & Klinik | `GET /api/layanan`, `GET /api/layanan/slug/:slug` | `GET /api/layanan/admin`, `POST`, `PUT`, `DELETE /api/layanan` |
+| FAQ | `GET /api/faq` | `GET /api/faq/admin`, `POST`, `PUT`, `DELETE /api/faq` |
+| Kontak | `GET /api/kontak` | `POST`, `PUT`, `DELETE /api/kontak` |

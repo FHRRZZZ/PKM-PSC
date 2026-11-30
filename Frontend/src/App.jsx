@@ -1,88 +1,94 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import './index.css';
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Eagerly load only the most critical public pages
 import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
-import AdminDashboard from "./pages/admins/AdminsPage";
 import ForbiddenPage from "./pages/ForbiddenPage";
-import ProtectedRoute from "./components/ProtectedRoute";
-import BeritaPage from "./pages/berita/BeritaPage";
-import FaqPage from "./pages/faq/FaqPage";
-import KontakPage from "./pages/kontak/KontakPage";
-import LayananPage from "./pages/layanan/LayananPage";
-import FormBerita from "./pages/berita/FormBerita";
-import FormFaq from "./pages/faq/FormFaq";
-import FormLayanan from "./pages/layanan/FormLayanan";
-import ProfilKlinik from "./pages/klinik/ProfilKlinik";
-import JamOperasional from "./pages/klinik/JamOperasional";
-import DokterJadwal from "./pages/klinik/DokterJadwal";
-import StrukturOrganisasi from "./pages/klinik/StrukturOrganisasi";
-import InformasiPasien from "./pages/klinik/InformasiPasien";
-import LayananDetail from "./pages/layanan/LayananDetail";
-import BeritaPublikPage from './pages/berita/BeritaPublikPage';
-import BeritaDetailPublikPage from './pages/berita/BeritaDetailPublikPage';
-import KlinikDetail from './pages/klinik/KlinikDetail';
-import HeroPage from './pages/hero/HeroPage';
-import ActivityLogPage from './pages/activity/ActivityLogPage';
-import KlinikManagePage from './pages/klinik/KlinikManagePage';
-import KlinikCatalogPage from './pages/klinik/KlinikCatalogPage';
-import GaleriPSCPage from './pages/galeri/GaleriPSCPage';
-import UlasanPage from './pages/ulasan/UlasanPage';
-import PanduanDetail from './components/public/PanduanDetail'
 
-const IntroPage = lazy(() => import('./pages/intro/IntroPage'));
+// Public pages — lazy loaded
+const LayananDetail     = lazy(() => import('./pages/layanan/LayananDetail'));
+const BeritaPublikPage  = lazy(() => import('./pages/berita/BeritaPublikPage'));
+const BeritaDetailPublikPage = lazy(() => import('./pages/berita/BeritaDetailPublikPage'));
+const KlinikCatalogPage = lazy(() => import('./pages/klinik/KlinikCatalogPage'));
+const KlinikDetail      = lazy(() => import('./pages/klinik/KlinikDetail'));
+const PanduanDetail     = lazy(() => import('./components/public/PanduanDetail'));
+
+// Admin pages — lazy loaded (never needed on first visit)
+const AdminDashboard    = lazy(() => import('./pages/admins/AdminsPage'));
+const BeritaPage        = lazy(() => import('./pages/berita/BeritaPage'));
+const FaqPage           = lazy(() => import('./pages/faq/FaqPage'));
+const KontakPage        = lazy(() => import('./pages/kontak/KontakPage'));
+const LayananPage       = lazy(() => import('./pages/layanan/LayananPage'));
+const FormBerita        = lazy(() => import('./pages/berita/FormBerita'));
+const FormFaq           = lazy(() => import('./pages/faq/FormFaq'));
+const FormLayanan       = lazy(() => import('./pages/layanan/FormLayanan'));
+const ProfilKlinik      = lazy(() => import('./pages/klinik/ProfilKlinik'));
+const JamOperasional    = lazy(() => import('./pages/klinik/JamOperasional'));
+const DokterJadwal      = lazy(() => import('./pages/klinik/DokterJadwal'));
+const StrukturOrganisasi= lazy(() => import('./pages/klinik/StrukturOrganisasi'));
+const InformasiPasien   = lazy(() => import('./pages/klinik/InformasiPasien'));
+const HeroPage          = lazy(() => import('./pages/hero/HeroPage'));
+const ActivityLogPage   = lazy(() => import('./pages/activity/ActivityLogPage'));
+const KlinikManagePage  = lazy(() => import('./pages/klinik/KlinikManagePage'));
+const GaleriPSCPage     = lazy(() => import('./pages/galeri/GaleriPSCPage'));
+const UlasanPage        = lazy(() => import('./pages/ulasan/UlasanPage'));
+const IntroPage         = lazy(() => import('./pages/intro/IntroPage'));
+
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-600"></div>
+  </div>
+);
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/layanan" element={<LayananDetail />} />
-        <Route path="/layanan/:slug" element={<LayananDetail />} />
-        <Route path="/berita" element={<BeritaPublikPage />} />
-        <Route path="/berita/:slug" element={<BeritaDetailPublikPage />} />
-        <Route path="/klinik" element={<KlinikCatalogPage />} />
-        <Route path="/klinik/:slug" element={<KlinikDetail />} />
-        <Route path="/tentang" element={<KlinikDetail />} />
-        <Route path="/tentang/:slug" element={<KlinikDetail />} />
-        <Route path="/panduan" element={<PanduanDetail />} />
-        <Route path="/panduan/:slug" element={<PanduanDetail />} />
-        <Route element={<ProtectedRoute />}>
-        <Route element={<ProtectedRoute roles={['admin', 'superadmin']} />}>
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/berita" element={<BeritaPage />} />
-          <Route path="/admin/berita/tambah" element={<FormBerita />} />
-          <Route path="/admin/galeri-psc" element={<GaleriPSCPage />} />
-          <Route path="/admin/ulasan" element={<UlasanPage />} />
-            <Route path="/admin/faq" element={<FaqPage />} />
-            <Route path="/admin/faq/tambah" element={<FormFaq />} />
-            <Route path="/admin/kontak" element={<KontakPage />} />
-            <Route path="/admin/hero" element={<HeroPage />} />
-            <Route
-              path="/admin/intro"
-              element={
-                <Suspense fallback={<div className="p-6 text-sm text-slate-500">Memuat CMS Intro...</div>}>
-                  <IntroPage />
-                </Suspense>
-              }
-            />
-            <Route path="/admin/klinik" element={<LayananPage clinicCatalog />} />
-            <Route path="/admin/klinik/kelola" element={<KlinikManagePage />} />
-            <Route path="/admin/klinik/profil" element={<ProfilKlinik />} />
-            <Route path="/admin/klinik/jam-operasional" element={<JamOperasional />} />
-            <Route path="/admin/klinik/dokter" element={<DokterJadwal />} />
-            <Route path="/admin/klinik/struktur-organisasi" element={<StrukturOrganisasi />} />
-            <Route path="/admin/klinik/informasi-pasien" element={<InformasiPasien />} />
-            <Route element={<ProtectedRoute roles={['superadmin']} />}>
-              <Route path="/admin/log-aktivitas" element={<ActivityLogPage />} />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/layanan" element={<LayananDetail />} />
+          <Route path="/layanan/:slug" element={<LayananDetail />} />
+          <Route path="/berita" element={<BeritaPublikPage />} />
+          <Route path="/berita/:slug" element={<BeritaDetailPublikPage />} />
+          <Route path="/klinik" element={<KlinikCatalogPage />} />
+          <Route path="/klinik/:slug" element={<KlinikDetail />} />
+          <Route path="/tentang" element={<KlinikDetail />} />
+          <Route path="/tentang/:slug" element={<KlinikDetail />} />
+          <Route path="/panduan" element={<PanduanDetail />} />
+          <Route path="/panduan/:slug" element={<PanduanDetail />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<ProtectedRoute roles={['admin', 'superadmin']} />}>
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/berita" element={<BeritaPage />} />
+              <Route path="/admin/berita/tambah" element={<FormBerita />} />
+              <Route path="/admin/galeri-psc" element={<GaleriPSCPage />} />
+              <Route path="/admin/ulasan" element={<UlasanPage />} />
+              <Route path="/admin/faq" element={<FaqPage />} />
+              <Route path="/admin/faq/tambah" element={<FormFaq />} />
+              <Route path="/admin/kontak" element={<KontakPage />} />
+              <Route path="/admin/hero" element={<HeroPage />} />
+              <Route path="/admin/intro" element={<IntroPage />} />
+              <Route path="/admin/klinik" element={<LayananPage clinicCatalog />} />
+              <Route path="/admin/klinik/kelola" element={<KlinikManagePage />} />
+              <Route path="/admin/klinik/profil" element={<ProfilKlinik />} />
+              <Route path="/admin/klinik/jam-operasional" element={<JamOperasional />} />
+              <Route path="/admin/klinik/dokter" element={<DokterJadwal />} />
+              <Route path="/admin/klinik/struktur-organisasi" element={<StrukturOrganisasi />} />
+              <Route path="/admin/klinik/informasi-pasien" element={<InformasiPasien />} />
+              <Route element={<ProtectedRoute roles={['superadmin']} />}>
+                <Route path="/admin/log-aktivitas" element={<ActivityLogPage />} />
+              </Route>
             </Route>
+            <Route path="/admin/layanan" element={<LayananPage />} />
+            <Route path="/admin/layanan/tambah" element={<FormLayanan />} />
           </Route>
-          <Route path="/admin/layanan" element={<LayananPage />} />
-          <Route path="/admin/layanan/tambah" element={<FormLayanan />} />
-        </Route>
-        <Route path="/forbidden" element={<ForbiddenPage />} />
-      </Routes>
+          <Route path="/forbidden" element={<ForbiddenPage />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

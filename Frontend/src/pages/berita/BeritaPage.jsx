@@ -138,7 +138,7 @@ export default function BeritaPage() {
         </div>
 
         {/* Toolbar */}
-        <div className="mb-6 flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="mb-6 flex min-w-0 flex-col gap-3 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <SearchInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -169,7 +169,7 @@ export default function BeritaPage() {
 
         {/* Loading */}
         {loading ? (
-          <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
+          <div className="mb-6 rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700">
             Memuat data berita...
           </div>
         ) : (
@@ -180,7 +180,7 @@ export default function BeritaPage() {
                 {filteredItems.map((item) => (
                   <article
                     key={item.id}
-                    className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
+                    className="flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
                   >
                     {/* Image */}
                     {item.foto ? (
@@ -253,7 +253,7 @@ export default function BeritaPage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center sm:p-10">
+              <div className="rounded-md border border-slate-200 bg-white p-8 text-center sm:p-10">
                 <p className="text-sm font-medium text-slate-700">
                   {query
                     ? 'Berita tidak ditemukan.'
@@ -273,7 +273,7 @@ export default function BeritaPage() {
       {/* Category Modal */}
       {categoryOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-5">
-          <div className="my-auto flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+          <div className="my-auto flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-md bg-white shadow-xl">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5">
               <h2 className="text-base font-bold text-slate-900 sm:text-lg">
@@ -283,7 +283,7 @@ export default function BeritaPage() {
               <button
                 type="button"
                 onClick={closeCategoryModal}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100"
                 aria-label="Tutup modal"
               >
                 ✕
@@ -300,7 +300,7 @@ export default function BeritaPage() {
                   value={categoryName}
                   onChange={(event) => setCategoryName(event.target.value)}
                   placeholder="Nama kategori"
-                  className="w-full min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
+                  className="w-full min-w-0 flex-1 rounded-md border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
                   required
                 />
 
@@ -317,7 +317,7 @@ export default function BeritaPage() {
                 </Button>
               </form>
 
-              <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
+              <div className="mt-5 overflow-hidden rounded-md border border-slate-200">
                 {categories.length > 0 ? (
                   <div className="divide-y divide-slate-100">
                     {categories.map((category) => (

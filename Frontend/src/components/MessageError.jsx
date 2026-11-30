@@ -32,7 +32,7 @@ export default function MessageError({ message, type = 'error', onClose }) {
     >
       {/* Message Card */}
       <div
-        className={`relative flex aspect-square w-full max-w-[240px] flex-col items-center justify-center gap-3 rounded-3xl border bg-white p-4 text-center shadow-2xl sm:max-w-[260px] sm:gap-4 sm:p-6 ${currentStyle.cardBorder}`}
+        className={`relative flex aspect-square w-full max-w-[240px] flex-col items-center justify-center gap-3 rounded-md border bg-white p-4 text-center shadow-2xl sm:max-w-[260px] sm:gap-4 sm:p-6 ${currentStyle.cardBorder}`}
         style={{
           animation: 'popOut 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
         }}

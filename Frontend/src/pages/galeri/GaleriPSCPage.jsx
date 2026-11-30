@@ -82,20 +82,20 @@ export default function GaleriPSCPage() {
         </div>
         <form
           onSubmit={submit}
-          className="mb-6 grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2"
+          className="mb-6 grid gap-4 rounded-md border border-slate-200 bg-white p-5 md:grid-cols-2"
         >
           <input
             required
             placeholder="Judul foto"
             value={form.judul}
             onChange={(e) => setForm({ ...form, judul: e.target.value })}
-            className="rounded-lg border p-3 text-sm"
+            className="rounded-md border p-3 text-sm"
           />
           <input
             placeholder="Deskripsi"
             value={form.deskripsi}
             onChange={(e) => setForm({ ...form, deskripsi: e.target.value })}
-            className="rounded-lg border p-3 text-sm"
+            className="rounded-md border p-3 text-sm"
           />
           <input
             type="number"
@@ -103,7 +103,7 @@ export default function GaleriPSCPage() {
             placeholder="Urutan"
             value={form.urutan}
             onChange={(e) => setForm({ ...form, urutan: e.target.value })}
-            className="rounded-lg border p-3 text-sm"
+            className="rounded-md border p-3 text-sm"
           />
           <input
             required={!editing}
@@ -112,7 +112,7 @@ export default function GaleriPSCPage() {
             onChange={(e) =>
               setForm({ ...form, foto: e.target.files?.[0] || null })
             }
-            className="rounded-lg border p-3 text-sm"
+            className="rounded-md border p-3 text-sm"
           />
           <div className="flex gap-2 md:col-span-2">
             <Button type="submit">
@@ -136,7 +136,7 @@ export default function GaleriPSCPage() {
           {items.map((item) => (
             <article
               key={item.id}
-              className="overflow-hidden rounded-xl border bg-white shadow-sm"
+              className="overflow-hidden rounded-md border bg-white shadow-sm"
             >
               <img
                 src={`${API_URL}${item.foto}`}

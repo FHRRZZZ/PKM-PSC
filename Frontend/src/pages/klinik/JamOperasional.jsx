@@ -143,7 +143,7 @@ export default function JamOperasional() {
         ) : items.length === 0 ? (
           <EmptyBox title="Belum ada jam operasional." hint="Tambahkan jam operasional pertama." />
         ) : (
-          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="divide-y divide-slate-100 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
             {items.map((item) => (
               <div
                 key={item.id}
