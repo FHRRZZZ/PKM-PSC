@@ -6,11 +6,8 @@ const { imageUpload } = require("../middleware/upload");
 const router = express.Router();
 const requireSuperadmin = requireRole('admin', 'superadmin');
 
-// Katalog klinik
+// Klinik utama tunggal
 router.get("/daftar", klinikController.getKlinikProfiles);
-router.post("/daftar", protects, requireSuperadmin, klinikController.createKlinikProfile);
-router.put("/daftar/:id", protects, requireSuperadmin, klinikController.updateKlinikProfileById);
-router.delete("/daftar/:id", protects, requireSuperadmin, klinikController.deleteKlinikProfile);
 
 // Profil klinik terpilih/utama (kompatibilitas API lama)
 router.get("/profil", klinikController.getKlinikProfile);
@@ -92,33 +89,13 @@ router.delete(
 );
 
 // Alur & syarat berobat
+router.get("/alur-berobat/kategori", klinikController.getAllKategoriAlur);
+router.post("/alur-berobat/kategori", protects, requireSuperadmin, klinikController.createKategoriAlur);
+router.put("/alur-berobat/kategori/:id", protects, requireSuperadmin, klinikController.updateKategoriAlur);
+router.delete("/alur-berobat/kategori/:id", protects, requireSuperadmin, klinikController.deleteKategoriAlur);
 router.get("/alur-berobat", klinikController.getAllAlur);
 router.post("/alur-berobat", protects, requireSuperadmin, klinikController.createAlur);
 router.put("/alur-berobat/:id", protects, requireSuperadmin, klinikController.updateAlur);
 router.delete("/alur-berobat/:id", protects, requireSuperadmin, klinikController.deleteAlur);
-
-// Biaya & penjaminan
-router.get("/penjaminan", klinikController.getAllPenjaminan);
-router.post("/penjaminan", protects, requireSuperadmin, klinikController.createPenjaminan);
-router.put("/penjaminan/:id", protects, requireSuperadmin, klinikController.updatePenjaminan);
-router.delete("/penjaminan/:id", protects, requireSuperadmin, klinikController.deletePenjaminan);
-
-// Galeri fasilitas
-router.get("/galeri", klinikController.getAllGaleri);
-router.post(
-  "/galeri",
-  protects,
-  requireSuperadmin,
-  imageUpload.single("foto"),
-  klinikController.createGaleri,
-);
-router.put(
-  "/galeri/:id",
-  protects,
-  requireSuperadmin,
-  imageUpload.single("foto"),
-  klinikController.updateGaleri,
-);
-router.delete("/galeri/:id", protects, requireSuperadmin, klinikController.deleteGaleri);
 
 module.exports = router;

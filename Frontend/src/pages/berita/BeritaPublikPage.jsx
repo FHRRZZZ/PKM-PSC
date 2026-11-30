@@ -46,11 +46,13 @@ function Featured({ berita }) {
       to={`/berita/${berita.slug}`}
       className="group grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 md:grid-cols-2"
     >
-      <BeritaFoto
-        foto={berita.foto}
-        alt={berita.judul}
-        className="aspect-video h-full w-full md:aspect-auto md:min-h-72"
-      />
+      <div className="relative aspect-video overflow-hidden bg-slate-200 md:aspect-auto md:min-h-72">
+        <BeritaFoto
+          foto={berita.foto}
+          alt={berita.judul}
+          className="absolute inset-0 h-full w-full object-cover [&_img]:h-full [&_img]:w-full [&_img]:object-cover"
+        />
+      </div>
       <div className="flex min-w-0 flex-col justify-center gap-3 p-5 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-red-700 px-3 py-1 text-xs font-semibold text-white">

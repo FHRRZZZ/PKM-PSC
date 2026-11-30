@@ -7,7 +7,6 @@ const router = express.Router();
 const adminOnly = [protects, requireRole('admin', 'superadmin')];
 const uploadFields = imageUpload.fields([
     { name: 'background_image', maxCount: 1 },
-    { name: 'logo', maxCount: 1 },
 ]);
 
 router.get('/', heroController.getPublicSlides);

@@ -10,9 +10,15 @@ const kontakRoutes = require('./routes/kontakRoutes');
 const layananRoutes = require('./routes/layananRoutes');
 const klinikRoutes = require('./routes/klinikRoutes');
 const heroRoutes = require('./routes/heroRoutes');
+const homepageIntroRoutes = require('./routes/homepageIntroRoutes');
 const activityRoutes = require('./routes/activityRoutes');
 const galeriPscRoutes = require('./routes/galeriPscRoutes');
+const ulasanRoutes = require('./routes/ulasanRoutes');
+const Ulasan = require('./models/Ulasan');
 const ActivityLog = require('./models/ActivityLog');
+const { ensureAlurBerobatKategori } = require('./utils/clinicMigrations');
+const { dropRemovedHeroColumns } = require('./utils/heroMigrations');
+const { ensureHomepageIntroSchema } = require('./utils/homepageIntroMigrations');
 const path = require('path');
 const multer = require('multer');
 
@@ -50,8 +56,10 @@ app.use('/api/kontak', kontakRoutes);
 app.use('/api/layanan', layananRoutes);
 app.use('/api/klinik', klinikRoutes);
 app.use('/api/hero', heroRoutes);
+app.use('/api/homepage-intro', homepageIntroRoutes);
 app.use('/api/activity-logs', activityRoutes);
 app.use('/api/galeri-psc', galeriPscRoutes);
+app.use('/api/ulasan', ulasanRoutes);
 
 app.get('/api/health', (req, res) => {
     return res.status(200).json({ status: 'ok' });
@@ -85,6 +93,42 @@ async function startServer() {
     console.log('Database connected successfully.');
 
     await sequelize.sync();
+    const [ulasanColumns] = await sequelize.query('SHOW COLUMNS FROM ulasan');
+    if (ulasanColumns.some((column) => column.Field === 'nama_tampil')) {
+        await sequelize.query('ALTER TABLE ulasan DROP COLUMN nama_tampil');
+    }
+    const ulasanAwal = [
+        {
+            nama_lengkap: 'Ibu Rahmawati',
+            lokasi: 'Pancoran Mas',
+            rating: 5,
+            teks: 'Masya Allah terima kasih banyak PSC 119 Depok! Tadi malam bapak tiba-tiba sesak nafas parah, telepon 119 langsung diangkat tanpa nada tunggu. Dalam 12 menit ambulans dan dokter sudah tiba di rumah kami. Pelayanan sangat ramah dan benar-benar GRATIS tanpa dipungut biaya apapun!',
+            tag: 'Rujukan ke RSUD KISA',
+            jumlah_apresiasi: 142,
+            balasan: 'Sama-sama Ibu Rahmawati. Semoga bapak lekas pulih dan sehat selalu. Tim medis PSC 119 senantiasa siap siaga untuk kesehatan warga Depok kapan pun dibutuhkan. Salam sehat!',
+            warna_biru: false,
+            status: 'terbit',
+            urutan: 0,
+        },
+        {
+            nama_lengkap: 'Pak Budi Santoso',
+            lokasi: 'Sawangan',
+            rating: 5,
+            teks: 'Waktu ada kecelakaan motor di jalan Raya Sawangan, saya langsung telepon 119. Operatornya sangat tenang dan membimbing cara pertolongan pertama sebelum petugas tiba agar korban tidak dipindahkan sembarangan. Ambulans datang cepat, tindakan evakuasi profesional dan hati-hati. Bangga sama Dinkes Depok!',
+            tag: 'Evakuasi Trauma',
+            jumlah_apresiasi: 98,
+            balasan: 'Terima kasih Pak Budi Santoso sudah mau bekerja sama membantu pelaporan perihal kecelakaan lalu lintas. Jangan ragu menghubungi kami untuk kondisi gawat darurat. Kami selalu siaga 24 jam. Jaga keselamatan selalu.',
+            warna_biru: true,
+            status: 'terbit',
+            urutan: 1,
+        },
+    ];
+    for (const ulasan of ulasanAwal) {
+        await Ulasan.findOrCreate({
+            where: { nama_lengkap: ulasan.nama_lengkap },
+            defaults: ulasan,
+        });
+    }
     const [layananTypeColumns] = await sequelize.query('SHOW COLUMNS FROM layanan');
     if (!layananTypeColumns.some((column) => column.Field === 'jenis')) {
         await sequelize.query("ALTER TABLE layanan ADD COLUMN jenis VARCHAR(20) NOT NULL DEFAULT 'ambulans'");
@@ -112,13 +156,16 @@ async function startServer() {
     if (!names.has('slug')) await sequelize.query('ALTER TABLE klinik_profile ADD COLUMN slug VARCHAR(180) NULL');
     if (!names.has('is_active')) await sequelize.query('ALTER TABLE klinik_profile ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1');
     await sequelize.query("UPDATE klinik_profile SET slug = 'klinik-psc-119' WHERE id = 1 AND (slug IS NULL OR slug = '')");
-    for (const table of ['jam_operasional', 'dokter', 'jadwal_praktik', 'struktur_organisasi', 'alur_berobat', 'penjaminan', 'galeri_fasilitas']) {
+    for (const table of ['jam_operasional', 'dokter', 'jadwal_praktik', 'struktur_organisasi', 'alur_berobat']) {
         const [childColumns] = await sequelize.query(`SHOW COLUMNS FROM ${table}`);
         if (!childColumns.some((column) => column.Field === 'klinik_id')) {
             await sequelize.query(`ALTER TABLE ${table} ADD COLUMN klinik_id INT UNSIGNED NULL`);
         }
         await sequelize.query(`UPDATE ${table} SET klinik_id = 1 WHERE klinik_id IS NULL`);
     }
+    await ensureAlurBerobatKategori(sequelize);
+    await ensureHomepageIntroSchema(sequelize);
+    await dropRemovedHeroColumns(sequelize);
     console.log('Database synchronized successfully.');
 
     return app.listen(PORT, () => {

@@ -17,6 +17,7 @@ import {
     Users,
     Image,
     Clock,
+    StarPlus,
 } from 'lucide-react';
 
 const icons = {
@@ -38,6 +39,7 @@ const icons = {
     users: Users,
     image: Image,
     clock: Clock,
+    review: StarPlus,
 };
 export default function Icon({
     name,

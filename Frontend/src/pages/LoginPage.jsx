@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate,Link } from 'react-router-dom';
 import { useAuth } from "../context/AuthContextBaru.jsx"; // Sesuaikan path dengan struktur folder proyek Anda
 
 export default function LoginPage() {
@@ -9,20 +9,39 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [attemptsRemaining, setAttemptsRemaining] = useState(null);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
 
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return undefined;
+    const timer = window.setTimeout(
+      () => setCooldownSeconds((seconds) => Math.max(0, seconds - 1)),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [cooldownSeconds]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (cooldownSeconds > 0) return;
     setError('');
     setLoading(true);
+    setAttemptsRemaining(null);
 
     try {
       await login(email, password);
       navigate('/admin'); // Redirect ke dashboard CMS setelah sukses
     } catch (err) {
       setError(err.message || 'Email atau kata sandi salah');
+      if (Number.isInteger(err.attemptsRemaining)) {
+        setAttemptsRemaining(err.attemptsRemaining);
+      }
+      if (err.retryAfterSeconds > 0) {
+        setCooldownSeconds(err.retryAfterSeconds);
+      }
     } finally {
       setLoading(false);
     }
@@ -66,12 +85,13 @@ export default function LoginPage() {
       <div className="flex-1 flex flex-col justify-between p-8 sm:p-12 lg:p-24">
         {/* Tombol Kembali di Pojok Kiri Atas */}
         <div>
-          <button 
-            onClick={() => navigate(-1)} 
+          <Link
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="text-sm text-stone-600 hover:text-stone-900 flex items-center gap-1 transition-colors font-medium"
           >
             &lt; Kembali
-          </button>
+          </Link>
         </div>
 
         {/* Konten Utama Form */}
@@ -89,6 +109,9 @@ export default function LoginPage() {
           {error && (
             <div className="mb-6 p-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg">
               {error}
+              {attemptsRemaining !== null && attemptsRemaining > 0 && (
+                <p className="mt-1">Sisa percobaan: {attemptsRemaining}.</p>
+              )}
             </div>
           )}
 
@@ -160,10 +183,10 @@ export default function LoginPage() {
             {/* Tombol Login */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || cooldownSeconds > 0}
               className="w-full py-3 px-4 bg-[#A30A0A] hover:bg-[#850808] text-white font-semibold rounded-lg shadow-md transition-colors text-sm disabled:opacity-50"
             >
-              {loading ? 'Memproses...' : 'Login'}
+              {loading ? 'Memproses...' : cooldownSeconds > 0 ? `Coba lagi dalam ${cooldownSeconds} detik` : 'Login'}
             </button>
           </form>
         </div>

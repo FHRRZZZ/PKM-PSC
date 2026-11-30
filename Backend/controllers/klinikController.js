@@ -5,11 +5,10 @@ const {
     Dokter,
     JadwalPraktik,
     StrukturOrganisasi,
-    AlurBerobat,
-    Penjaminan,
-    GaleriFasilitas
+    KategoriAlurBerobat,
+    AlurBerobat
 } = require("../models/klinikModels");
-const { createSlug, getUniqueSlug, handleError, parseId } = require("../utils/api");
+const { handleError, parseId } = require("../utils/api");
 
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
@@ -40,103 +39,38 @@ function isValidBool(value) {
   return typeof value === "boolean" || value === "true" || value === "false";
 }
 
-function clinicId(req) {
-  return parseId(String(req?.query?.klinik_id || req?.body?.klinik_id || "")) || 1;
+function clinicId() {
+  return 1;
 }
 
-function clinicWhere(req, extra = {}) {
-  return { klinik_id: clinicId(req), ...extra };
+function clinicWhere(_req, extra = {}) {
+  return { klinik_id: clinicId(), ...extra };
 }
 
 // ==================== PROFIL KLINIK ====================
 
-async function getOrCreateProfile(req) {
-  const requestedId = parseId(String(req?.query?.klinik_id || "")) || 1;
-  let profile = await KlinikProfile.findByPk(requestedId);
+async function getOrCreateProfile() {
+  let profile = await KlinikProfile.findByPk(1);
   if (!profile) {
-    profile = await KlinikProfile.create({ id: requestedId, nama: "Klinik" });
+    profile = await KlinikProfile.create({ id: 1, nama: "Klinik" });
   }
   return profile;
 }
 
 exports.getKlinikProfile = async (req, res) => {
   try {
-    const profile = await getOrCreateProfile(req);
+    const profile = await getOrCreateProfile();
     return res.status(200).json(profile);
   } catch (error) {
     return handleError(res, error);
   }
 };
 
-// Katalog klinik untuk CMS dan halaman pemilihan klinik publik.
+// Daftar kompatibilitas hanya mengembalikan klinik utama.
 exports.getKlinikProfiles = async (req, res) => {
   try {
-    const profiles = await KlinikProfile.findAll({
-      where: req.user ? {} : { is_active: true },
-      order: [["nama", "ASC"]],
-    });
-    return res.status(200).json(profiles);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.createKlinikProfile = async (req, res) => {
-  try {
-    const body = req.body || {};
-    if (typeof body.nama !== "string" || !body.nama.trim()) {
-      return res.status(400).json({ message: "nama is required" });
-    }
-    const profile = await KlinikProfile.create({
-      nama: body.nama.trim(),
-      slug: await getUniqueSlug(KlinikProfile, body.slug || body.nama),
-      deskripsi: body.deskripsi || null,
-      alamat: body.alamat || null,
-      telepon: body.telepon || null,
-      whatsapp: body.whatsapp || null,
-      email: body.email || null,
-      maps_embed: body.maps_embed || null,
-      is_active: body.is_active !== false,
-    });
-    return res.status(201).json(profile);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.updateKlinikProfileById = async (req, res) => {
-  try {
-    const id = parseId(req.params.id);
-    if (!id) return res.status(400).json({ message: "id is invalid" });
-    const profile = await KlinikProfile.findByPk(id);
-    if (!profile) return res.status(404).json({ message: "Klinik not found" });
-    const body = req.body || {};
-    const updates = {};
-    if (body.nama !== undefined) {
-      if (typeof body.nama !== "string" || !body.nama.trim()) return res.status(400).json({ message: "nama cannot be empty" });
-      updates.nama = body.nama.trim();
-    }
-    if (body.slug !== undefined || body.nama !== undefined) updates.slug = await getUniqueSlug(KlinikProfile, body.slug || body.nama, id);
-    ["deskripsi", "alamat", "telepon", "whatsapp", "email", "maps_embed"].forEach((field) => {
-      if (body[field] !== undefined) updates[field] = body[field] || null;
-    });
-    if (body.is_active !== undefined) updates.is_active = body.is_active === true || body.is_active === "true";
-    if (req.file) updates.foto = `/uploads/${req.file.filename}`;
-    await profile.update(updates);
-    return res.status(200).json(profile);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.deleteKlinikProfile = async (req, res) => {
-  try {
-    const id = parseId(req.params.id);
-    if (!id) return res.status(400).json({ message: "id is invalid" });
-    if (id === 1) return res.status(409).json({ message: "Klinik utama tidak dapat dihapus" });
-    const deleted = await KlinikProfile.destroy({ where: { id } });
-    if (!deleted) return res.status(404).json({ message: "Klinik not found" });
-    return res.status(200).json({ message: "Klinik deleted successfully" });
+    const profile = await KlinikProfile.findByPk(1);
+    return res.status(200).json(profile && (req.user || profile.is_active) ? [profile] : []);
   } catch (error) {
     return handleError(res, error);
   }
@@ -144,7 +78,7 @@ exports.deleteKlinikProfile = async (req, res) => {
 
 exports.updateKlinikProfile = async (req, res) => {
   try {
-    const profile = await getOrCreateProfile(req);
+    const profile = await getOrCreateProfile();
     const body = req.body || {};
     const updates = {};
 
@@ -224,8 +158,7 @@ exports.createJamOperasional = async (req, res) => {
       jam_tutup: isTutup ? null : body.jam_tutup,
       is_tutup: isTutup,
       keterangan: body.keterangan || null,
-      klinik_id: clinicId(req),
-      klinik_id: clinicId(req),
+      klinik_id: clinicId(),
     });
     return res.status(201).json(jam);
   } catch (error) {
@@ -353,8 +286,7 @@ exports.createDokter = async (req, res) => {
       no_str: body.no_str || null,
       foto: req.file ? `/uploads/${req.file.filename}` : body.foto || null,
       is_active: toBool(body.is_active, true),
-      klinik_id: clinicId(req),
-      klinik_id: clinicId(req),
+      klinik_id: clinicId(),
     });
     return res.status(201).json(dokter);
   } catch (error) {
@@ -476,7 +408,7 @@ exports.createJadwal = async (req, res) => {
       jam_selesai: body.jam_selesai,
       ruang: body.ruang || null,
       is_active: toBool(body.is_active, true),
-      klinik_id: clinicId(req),
+      klinik_id: clinicId(),
     });
     return res.status(201).json(jadwal);
   } catch (error) {
@@ -613,7 +545,7 @@ exports.createStruktur = async (req, res) => {
       parent_id: body.parent_id ? Number(body.parent_id) : null,
       urutan: body.urutan === undefined ? 0 : Number(body.urutan),
       is_active: toBool(body.is_active, true),
-      klinik_id: clinicId(req),
+      klinik_id: clinicId(),
     });
     return res.status(201).json(struktur);
   } catch (error) {
@@ -722,11 +654,116 @@ exports.deleteStruktur = async (req, res) => {
 
 // ==================== ALUR BEROBAT ====================
 
+exports.getAllKategoriAlur = async (req, res) => {
+  try {
+    const kategori = await KategoriAlurBerobat.findAll({
+      where: clinicWhere(req),
+      order: [["nama", "ASC"]],
+    });
+    return res.status(200).json(kategori);
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
+exports.createKategoriAlur = async (req, res) => {
+  try {
+    const { nama, judul, deskripsi } = req.body || {};
+    if (typeof nama !== "string" || !nama.trim()) {
+      return res.status(400).json({ message: "nama is required" });
+    }
+    if (nama.trim().length > 100) {
+      return res.status(400).json({ message: "nama must be at most 100 characters" });
+    }
+    if (typeof judul !== "string" || !judul.trim() || judul.trim().length > 200) {
+      return res.status(400).json({ message: "judul is required and must be at most 200 characters" });
+    }
+    if (typeof deskripsi !== "string" || !deskripsi.trim()) {
+      return res.status(400).json({ message: "deskripsi is required" });
+    }
+    const kategori = await KategoriAlurBerobat.create({
+      nama: nama.trim(),
+      judul: judul.trim(),
+      deskripsi: deskripsi.trim(),
+      klinik_id: clinicId(),
+    });
+    return res.status(201).json(kategori);
+  } catch (error) {
+    if (error.name === "SequelizeUniqueConstraintError") {
+      return res.status(409).json({ message: "Kategori alur berobat sudah ada" });
+    }
+    return handleError(res, error);
+  }
+};
+
+exports.updateKategoriAlur = async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ message: "id is invalid" });
+    }
+    const kategori = await KategoriAlurBerobat.findOne({
+      where: clinicWhere(req, { id }),
+    });
+    if (!kategori) {
+      return res.status(404).json({ message: "Kategori alur berobat not found" });
+    }
+    const { nama, judul, deskripsi } = req.body || {};
+    if (typeof nama !== "string" || !nama.trim()) {
+      return res.status(400).json({ message: "nama cannot be empty" });
+    }
+    if (nama.trim().length > 100) {
+      return res.status(400).json({ message: "nama must be at most 100 characters" });
+    }
+    if (typeof judul !== "string" || !judul.trim() || judul.trim().length > 200) {
+      return res.status(400).json({ message: "judul is required and must be at most 200 characters" });
+    }
+    if (typeof deskripsi !== "string" || !deskripsi.trim()) {
+      return res.status(400).json({ message: "deskripsi is required" });
+    }
+    await kategori.update({
+      nama: nama.trim(),
+      judul: judul.trim(),
+      deskripsi: deskripsi.trim(),
+    });
+    return res.status(200).json(kategori);
+  } catch (error) {
+    if (error.name === "SequelizeUniqueConstraintError") {
+      return res.status(409).json({ message: "Kategori alur berobat sudah ada" });
+    }
+    return handleError(res, error);
+  }
+};
+
+exports.deleteKategoriAlur = async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) {
+      return res.status(400).json({ message: "id is invalid" });
+    }
+    const kategori = await KategoriAlurBerobat.findOne({
+      where: clinicWhere(req, { id }),
+    });
+    if (!kategori) {
+      return res.status(404).json({ message: "Kategori alur berobat not found" });
+    }
+    if (await AlurBerobat.count({ where: clinicWhere(req, { kategori_id: id }) })) {
+      return res.status(409).json({ message: "Kategori masih digunakan oleh langkah alur berobat" });
+    }
+    await kategori.destroy();
+    return res.status(200).json({ message: "Kategori alur berobat deleted successfully" });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
 exports.getAllAlur = async (req, res) => {
   try {
     const alur = await AlurBerobat.findAll({
       where: clinicWhere(req, req.user ? {} : { is_active: true }),
+      include: [{ model: KategoriAlurBerobat, as: "kategori", attributes: ["id", "nama", "judul", "deskripsi"] }],
       order: [
+        ["kategori_id", "ASC"],
         ["urutan", "ASC"],
         ["id", "ASC"],
       ],
@@ -746,17 +783,24 @@ exports.createAlur = async (req, res) => {
     if (typeof body.deskripsi !== "string" || !body.deskripsi.trim()) {
       return res.status(400).json({ message: "deskripsi is required" });
     }
+    const kategoriId = parseId(String(body.kategori_id || ""));
+    if (!kategoriId || !(await KategoriAlurBerobat.findOne({
+      where: clinicWhere(req, { id: kategoriId }),
+    }))) {
+      return res.status(400).json({ message: "kategori_id is invalid for selected clinic" });
+    }
     if (body.urutan !== undefined && !isNonNegativeInteger(body.urutan)) {
       return res
         .status(400)
         .json({ message: "urutan must be a non-negative integer" });
     }
     const alur = await AlurBerobat.create({
+      kategori_id: kategoriId,
       judul: body.judul.trim(),
       deskripsi: body.deskripsi.trim(),
       urutan: body.urutan === undefined ? 0 : Number(body.urutan),
       is_active: toBool(body.is_active, true),
-      klinik_id: clinicId(req),
+      klinik_id: clinicId(),
     });
     return res.status(201).json(alur);
   } catch (error) {
@@ -770,12 +814,22 @@ exports.updateAlur = async (req, res) => {
     if (!id) {
       return res.status(400).json({ message: "id is invalid" });
     }
-    const alur = await AlurBerobat.findByPk(id);
+    const alur = await AlurBerobat.findOne({ where: clinicWhere(req, { id }) });
     if (!alur) {
       return res.status(404).json({ message: "Alur berobat not found" });
     }
     const body = req.body || {};
     const updates = {};
+
+    if (body.kategori_id !== undefined) {
+      const kategoriId = parseId(String(body.kategori_id || ""));
+      if (!kategoriId || !(await KategoriAlurBerobat.findOne({
+        where: clinicWhere(req, { id: kategoriId }),
+      }))) {
+        return res.status(400).json({ message: "kategori_id is invalid for selected clinic" });
+      }
+      updates.kategori_id = kategoriId;
+    }
 
     for (const field of ["judul", "deskripsi"]) {
       if (body[field] !== undefined) {
@@ -813,7 +867,7 @@ exports.deleteAlur = async (req, res) => {
     if (!id) {
       return res.status(400).json({ message: "id is invalid" });
     }
-    const alur = await AlurBerobat.findByPk(id);
+    const alur = await AlurBerobat.findOne({ where: clinicWhere(req, { id }) });
     if (!alur) {
       return res.status(404).json({ message: "Alur berobat not found" });
     }
@@ -821,249 +875,6 @@ exports.deleteAlur = async (req, res) => {
     return res
       .status(200)
       .json({ message: "Alur berobat deleted successfully" });
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-// ==================== PENJAMINAN ====================
-
-exports.getAllPenjaminan = async (req, res) => {
-  try {
-    const penjaminan = await Penjaminan.findAll({
-      where: clinicWhere(req, req.user ? {} : { is_active: true }),
-      order: [
-        ["urutan", "ASC"],
-        ["id", "ASC"],
-      ],
-    });
-    return res.status(200).json(penjaminan);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.createPenjaminan = async (req, res) => {
-  try {
-    const body = req.body || {};
-    if (typeof body.nama !== "string" || !body.nama.trim()) {
-      return res.status(400).json({ message: "nama is required" });
-    }
-    if (
-      body.deskripsi !== undefined &&
-      body.deskripsi !== null &&
-      typeof body.deskripsi !== "string"
-    ) {
-      return res
-        .status(400)
-        .json({ message: "deskripsi must be a string or null" });
-    }
-    if (body.urutan !== undefined && !isNonNegativeInteger(body.urutan)) {
-      return res
-        .status(400)
-        .json({ message: "urutan must be a non-negative integer" });
-    }
-    const penjaminan = await Penjaminan.create({
-      nama: body.nama.trim(),
-      deskripsi: body.deskripsi || null,
-      urutan: body.urutan === undefined ? 0 : Number(body.urutan),
-      is_active: toBool(body.is_active, true),
-      klinik_id: clinicId(req),
-    });
-    return res.status(201).json(penjaminan);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.updatePenjaminan = async (req, res) => {
-  try {
-    const id = parseId(req.params.id);
-    if (!id) {
-      return res.status(400).json({ message: "id is invalid" });
-    }
-    const penjaminan = await Penjaminan.findByPk(id);
-    if (!penjaminan) {
-      return res.status(404).json({ message: "Penjaminan not found" });
-    }
-    const body = req.body || {};
-    const updates = {};
-
-    if (body.nama !== undefined) {
-      if (typeof body.nama !== "string" || !body.nama.trim()) {
-        return res.status(400).json({ message: "nama cannot be empty" });
-      }
-      updates.nama = body.nama.trim();
-    }
-    if (body.deskripsi !== undefined) {
-      if (body.deskripsi !== null && typeof body.deskripsi !== "string") {
-        return res
-          .status(400)
-          .json({ message: "deskripsi must be a string or null" });
-      }
-      updates.deskripsi = body.deskripsi || null;
-    }
-    if (body.urutan !== undefined) {
-      if (!isNonNegativeInteger(body.urutan)) {
-        return res
-          .status(400)
-          .json({ message: "urutan must be a non-negative integer" });
-      }
-      updates.urutan = Number(body.urutan);
-    }
-    if (body.is_active !== undefined) {
-      if (!isValidBool(body.is_active)) {
-        return res.status(400).json({ message: "is_active must be a boolean" });
-      }
-      updates.is_active = toBool(body.is_active, penjaminan.is_active);
-    }
-
-    await penjaminan.update(updates);
-    return res.status(200).json(penjaminan);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.deletePenjaminan = async (req, res) => {
-  try {
-    const id = parseId(req.params.id);
-    if (!id) {
-      return res.status(400).json({ message: "id is invalid" });
-    }
-    const penjaminan = await Penjaminan.findByPk(id);
-    if (!penjaminan) {
-      return res.status(404).json({ message: "Penjaminan not found" });
-    }
-    await penjaminan.destroy();
-    return res.status(200).json({ message: "Penjaminan deleted successfully" });
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-// ==================== GALERI FASILITAS ====================
-
-exports.getAllGaleri = async (req, res) => {
-  try {
-    const galeri = await GaleriFasilitas.findAll({
-      where: clinicWhere(req, req.user ? {} : { is_active: true }),
-      order: [
-        ["urutan", "ASC"],
-        ["id", "ASC"],
-      ],
-    });
-    return res.status(200).json(galeri);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.createGaleri = async (req, res) => {
-  try {
-    const body = req.body || {};
-    if (typeof body.judul !== "string" || !body.judul.trim()) {
-      return res.status(400).json({ message: "judul is required" });
-    }
-    if (!req.file && !body.foto) {
-      return res
-        .status(400)
-        .json({ message: 'foto is required (upload via field "foto")' });
-    }
-    if (
-      body.deskripsi !== undefined &&
-      body.deskripsi !== null &&
-      typeof body.deskripsi !== "string"
-    ) {
-      return res
-        .status(400)
-        .json({ message: "deskripsi must be a string or null" });
-    }
-    if (body.urutan !== undefined && !isNonNegativeInteger(body.urutan)) {
-      return res
-        .status(400)
-        .json({ message: "urutan must be a non-negative integer" });
-    }
-    const galeri = await GaleriFasilitas.create({
-      judul: body.judul.trim(),
-      deskripsi: body.deskripsi || null,
-      foto: req.file ? `/uploads/${req.file.filename}` : body.foto,
-      urutan: body.urutan === undefined ? 0 : Number(body.urutan),
-      is_active: toBool(body.is_active, true),
-      klinik_id: clinicId(req),
-    });
-    return res.status(201).json(galeri);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.updateGaleri = async (req, res) => {
-  try {
-    const id = parseId(req.params.id);
-    if (!id) {
-      return res.status(400).json({ message: "id is invalid" });
-    }
-    const galeri = await GaleriFasilitas.findByPk(id);
-    if (!galeri) {
-      return res.status(404).json({ message: "Galeri fasilitas not found" });
-    }
-    const body = req.body || {};
-    const updates = {};
-
-    if (req.file) {
-      updates.foto = `/uploads/${req.file.filename}`;
-    }
-    if (body.judul !== undefined) {
-      if (typeof body.judul !== "string" || !body.judul.trim()) {
-        return res.status(400).json({ message: "judul cannot be empty" });
-      }
-      updates.judul = body.judul.trim();
-    }
-    if (body.deskripsi !== undefined) {
-      if (body.deskripsi !== null && typeof body.deskripsi !== "string") {
-        return res
-          .status(400)
-          .json({ message: "deskripsi must be a string or null" });
-      }
-      updates.deskripsi = body.deskripsi || null;
-    }
-    if (body.urutan !== undefined) {
-      if (!isNonNegativeInteger(body.urutan)) {
-        return res
-          .status(400)
-          .json({ message: "urutan must be a non-negative integer" });
-      }
-      updates.urutan = Number(body.urutan);
-    }
-    if (body.is_active !== undefined) {
-      if (!isValidBool(body.is_active)) {
-        return res.status(400).json({ message: "is_active must be a boolean" });
-      }
-      updates.is_active = toBool(body.is_active, galeri.is_active);
-    }
-
-    await galeri.update(updates);
-    return res.status(200).json(galeri);
-  } catch (error) {
-    return handleError(res, error);
-  }
-};
-
-exports.deleteGaleri = async (req, res) => {
-  try {
-    const id = parseId(req.params.id);
-    if (!id) {
-      return res.status(400).json({ message: "id is invalid" });
-    }
-    const galeri = await GaleriFasilitas.findByPk(id);
-    if (!galeri) {
-      return res.status(404).json({ message: "Galeri fasilitas not found" });
-    }
-    await galeri.destroy();
-    return res
-      .status(200)
-      .json({ message: "Galeri fasilitas deleted successfully" });
   } catch (error) {
     return handleError(res, error);
   }

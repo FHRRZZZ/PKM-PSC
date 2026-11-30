@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
 import { getLayananPublik } from '../../api/layanan';
 
@@ -18,7 +18,7 @@ function Foto({ src, alt }) {
 
   if (!src || failed) {
     return (
-      <div className="flex aspect-video w-full items-center justify-center rounded-xl bg-gradient-to-br from-red-900 to-red-600">
+      <div className="flex aspect-video w-full min-w-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-900 to-red-600">
         <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-xl font-bold text-red-700 shadow-lg">
           119
         </span>
@@ -26,40 +26,48 @@ function Foto({ src, alt }) {
     );
   }
   return (
-    <img
-      src={`${API_URL}${src}`}
-      alt={alt}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className="aspect-video w-full rounded-xl bg-slate-100 object-cover"
-    />
+    <div className="relative aspect-video w-full min-w-0 overflow-hidden rounded-xl bg-slate-100">
+      <img
+        src={`${API_URL}${src}`}
+        alt={alt}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    </div>
   );
 }
 
 export default function LayananDetail() {
   const { slug } = useParams();
+  const [searchParams] = useSearchParams();
+  const jenis = searchParams.get('jenis') === 'klinik' ? 'klinik' : 'ambulans';
+  const clinicServices = jenis === 'klinik';
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   // Satu request: daftar layanan aktif dipakai untuk sidebar, detail, dan prev/next
   useEffect(() => {
-    getLayananPublik()
+    getLayananPublik(jenis)
       .then((data) => setItems(Array.isArray(data) ? data : []))
       .catch((err) => setError(err.message || 'Gagal memuat layanan.'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [jenis]);
 
   const index = items.findIndex((i) => i.slug === slug);
   const current = index >= 0 ? items[index] : null;
 
   const menu = useMemo(
-    () => items.map((i) => ({ label: i.nama, to: `/layanan/${i.slug}` })),
-    [items]
+    () => items.map((i) => ({
+      label: i.nama,
+      to: `/layanan/${i.slug}${clinicServices ? '?jenis=klinik' : ''}`,
+    })),
+    [clinicServices, items]
   );
 
   if (!loading && !error && !slug && items.length > 0) {
-    return <Navigate to={`/layanan/${items[0].slug}`} replace />;
+    return <Navigate to={`/layanan/${items[0].slug}${clinicServices ? '?jenis=klinik' : ''}`} replace />;
   }
 
   const prev = index > 0 ? menu[index - 1] : null;
@@ -70,7 +78,10 @@ export default function LayananDetail() {
   return (
     <ProfileLayout
       title={current?.nama || 'Layanan'}
-      crumbs={[{ label: 'Layanan', to: '/layanan' }, ...(current ? [{ label: current.nama }] : [])]}
+      crumbs={[
+        { label: clinicServices ? 'Layanan Klinik' : 'Layanan Ambulans', to: clinicServices ? '/klinik' : '/layanan' },
+        ...(current ? [{ label: current.nama }] : []),
+      ]}
       menu={menu}
       prev={prev}
       next={next}
@@ -88,7 +99,7 @@ export default function LayananDetail() {
           </p>
           {items.length > 0 && (
             <Link
-              to={`/layanan/${items[0].slug}`}
+              to={`/layanan/${items[0].slug}${clinicServices ? '?jenis=klinik' : ''}`}
               className="mt-3 inline-block text-sm font-semibold text-red-700 hover:text-red-900"
             >
               Lihat layanan lainnya
@@ -96,14 +107,16 @@ export default function LayananDetail() {
           )}
         </div>
       ) : (
-        <article>
-          <h2 className="break-words text-2xl font-bold text-slate-900 sm:text-3xl">{current.nama}</h2>
+        <article className="w-full min-w-0 max-w-full">
+          <h2 className="text-2xl font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-3xl">
+            {current.nama}
+          </h2>
 
-          <div className="mt-6">
+          <div className="mt-6 w-full min-w-0">
             <Foto src={current.foto} alt={current.nama} />
           </div>
 
-          <p className="mt-6 whitespace-pre-line break-words text-base leading-relaxed text-slate-700">
+          <p className="mt-6 whitespace-pre-line text-base leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
             {current.deskripsi}
           </p>
 

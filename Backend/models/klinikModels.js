@@ -237,9 +237,43 @@ const StrukturOrganisasi = sequelize.define('StrukturOrganisasi', {
     timestamps: false
 });
 
+// ==================== KATEGORI ALUR BEROBAT ====================
+const KategoriAlurBerobat = sequelize.define('KategoriAlurBerobat', {
+    id: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false
+    },
+    klinik_id: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: false
+    },
+    nama: {
+        type: DataTypes.STRING(100),
+        allowNull: false
+    },
+    judul: {
+        type: DataTypes.STRING(200),
+        allowNull: false
+    },
+    deskripsi: {
+        type: DataTypes.TEXT,
+        allowNull: false
+    }
+}, {
+    tableName: 'kategori_alur_berobat',
+    timestamps: false,
+    indexes: [{ unique: true, fields: ['klinik_id', 'nama'] }]
+});
+
 // ==================== ALUR BEROBAT ====================
 const AlurBerobat = sequelize.define('AlurBerobat', {
     klinik_id: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
+    kategori_id: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: false
+    },
     id: {
         type: DataTypes.INTEGER.UNSIGNED,
         primaryKey: true,
@@ -269,79 +303,13 @@ const AlurBerobat = sequelize.define('AlurBerobat', {
     timestamps: false
 });
 
-// ==================== PENJAMINAN ====================
-const Penjaminan = sequelize.define('Penjaminan', {
-    klinik_id: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
-    id: {
-        type: DataTypes.INTEGER.UNSIGNED,
-        primaryKey: true,
-        autoIncrement: true,
-        allowNull: false
-    },
-    nama: {
-        type: DataTypes.STRING(150),
-        allowNull: false,
-        comment: 'Contoh: BPJS Kesehatan, Umum, Asuransi'
-    },
-    deskripsi: {
-        type: DataTypes.TEXT,
-        allowNull: true
-    },
-    urutan: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 0
-    },
-    is_active: {
-        type: DataTypes.BOOLEAN,
-        allowNull: false,
-        defaultValue: true
-    }
-}, {
-    tableName: 'penjaminan',
-    timestamps: false
-});
-
-// ==================== GALERI FASILITAS ====================
-const GaleriFasilitas = sequelize.define('GaleriFasilitas', {
-    klinik_id: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
-    id: {
-        type: DataTypes.INTEGER.UNSIGNED,
-        primaryKey: true,
-        autoIncrement: true,
-        allowNull: false
-    },
-    judul: {
-        type: DataTypes.STRING(150),
-        allowNull: false
-    },
-    deskripsi: {
-        type: DataTypes.TEXT,
-        allowNull: true
-    },
-    foto: {
-        type: DataTypes.STRING(255),
-        allowNull: false
-    },
-    urutan: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 0
-    },
-    is_active: {
-        type: DataTypes.BOOLEAN,
-        allowNull: false,
-        defaultValue: true
-    }
-}, {
-    tableName: 'galeri_fasilitas',
-    timestamps: false
-});
-
-for (const model of [JamOperasional, Dokter, JadwalPraktik, StrukturOrganisasi, AlurBerobat, Penjaminan, GaleriFasilitas]) {
+for (const model of [JamOperasional, Dokter, JadwalPraktik, StrukturOrganisasi, KategoriAlurBerobat, AlurBerobat]) {
     KlinikProfile.hasMany(model, { foreignKey: 'klinik_id', as: `${model.name}Klinik` });
     model.belongsTo(KlinikProfile, { foreignKey: 'klinik_id', as: 'klinik' });
 }
+
+KategoriAlurBerobat.hasMany(AlurBerobat, { foreignKey: 'kategori_id', as: 'alur' });
+AlurBerobat.belongsTo(KategoriAlurBerobat, { foreignKey: 'kategori_id', as: 'kategori' });
 
 module.exports = {
     KlinikProfile,
@@ -349,7 +317,6 @@ module.exports = {
     Dokter,
     JadwalPraktik,
     StrukturOrganisasi,
+    KategoriAlurBerobat,
     AlurBerobat,
-    Penjaminan,
-    GaleriFasilitas
 };

@@ -1,7 +1,7 @@
 const HeroSlide = require('../models/HeroSlide');
 const { handleError, parseId } = require('../utils/api');
 
-const stringFields = ['eyebrow', 'title', 'description', 'primary_label', 'primary_link', 'secondary_label', 'secondary_link'];
+const stringFields = ['eyebrow', 'title', 'description'];
 
 function bool(value, fallback) {
     if (value === undefined) return fallback;
@@ -46,7 +46,6 @@ exports.createSlide = async (req, res) => {
             ...Object.fromEntries(stringFields.map((field) => [field, typeof body[field] === 'string' ? body[field].trim() || null : null])),
             title: body.title.trim(),
             background_image: req.files?.background_image?.[0] ? `/uploads/${req.files.background_image[0].filename}` : (body.background_image || null),
-            logo: req.files?.logo?.[0] ? `/uploads/${req.files.logo[0].filename}` : (body.logo || null),
             urutan, is_active: isActive,
         });
         return res.status(201).json(slide);
@@ -64,7 +63,6 @@ exports.updateSlide = async (req, res) => {
         for (const field of stringFields) if (body[field] !== undefined) updates[field] = typeof body[field] === 'string' ? body[field].trim() || null : body[field];
         if (body.title !== undefined && (!body.title || typeof body.title !== 'string')) return res.status(400).json({ message: 'title cannot be empty' });
         if (req.files?.background_image?.[0]) updates.background_image = `/uploads/${req.files.background_image[0].filename}`;
-        if (req.files?.logo?.[0]) updates.logo = `/uploads/${req.files.logo[0].filename}`;
         if (body.urutan !== undefined) { updates.urutan = order(body.urutan); if (updates.urutan === null) return res.status(400).json({ message: 'urutan is invalid' }); }
         if (body.is_active !== undefined) { updates.is_active = bool(body.is_active); if (updates.is_active === null) return res.status(400).json({ message: 'is_active is invalid' }); }
         await slide.update(updates);

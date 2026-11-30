@@ -1,17 +1,30 @@
 import { useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { href, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContextBaru';
 import Icon from '../ui/Icon';
 
 const menus = [
   { name: 'Dashboard', icon: 'home', href: '/admin' },
+  { name: 'Banner Awal', icon: 'image', href: '/admin/hero' },
+  { name: 'Intro Landing Page', icon: 'image', href: '/admin/intro' },
   { name: 'Layanan', icon: 'cross', href: '/admin/layanan' },
+  {
+    name: 'Klinik',
+    icon: 'hospital',
+    children: [
+      { name: 'Profil Klinik', href: '/admin/klinik/profil', end: true },
+      { name: 'Jam Operasional', href: '/admin/klinik/jam-operasional', end: true },
+      { name: 'Dokter & Jadwal Praktik', href: '/admin/klinik/dokter', end: true },
+      { name: 'Alur Berobat', href: '/admin/klinik/informasi-pasien', end: true },
+      { name: 'Layanan Praktik', href: '/admin/klinik', end: true },
+      { name: 'Struktur Organisasi', href: '/admin/klinik/struktur-organisasi', end:true},
+    ],
+  },
   { name: 'Berita', icon: 'newspaper', href: '/admin/berita' },
-  { name: 'Katalog Layanan Klinik', icon: 'hospital', href: '/admin/klinik' },
   { name: 'FAQ', icon: 'circle-help', href: '/admin/faq' },
-  { name: 'Kontak', icon: 'phone', href: '/admin/kontak' },
-  { name: 'Hero Landing', icon: 'image', href: '/admin/hero' },
   { name: 'Galeri PSC', icon: 'image', href: '/admin/galeri-psc' },
+  { name: 'Ulasan', icon: 'review', href: '/admin/ulasan' },
+  { name: 'Kontak', icon: 'phone', href: '/admin/kontak' },
   { name: 'Log Aktivitas', icon: 'clock', href: '/admin/log-aktivitas', superadminOnly: true },
 ];
 
@@ -83,10 +96,12 @@ export default function Sidebar() {
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Logo */}
           <div className="mb-8 flex items-center gap-3 rounded-2xl bg-[#182433] p-3 text-white shadow-lg shadow-slate-900/10">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-600 text-xs font-bold text-white shadow-md">
-              119
-            </div>
-
+            <img
+                src="/image/logo.png"
+                alt="Logo PSC 119"
+                className="h-11 w-10 object-contain"
+                />
+                
             <h1 className="text-lg font-bold leading-tight text-white">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-red-200">CMS Klinik</span>
               <span className="block text-sm">PSC Dinkes Depok</span>

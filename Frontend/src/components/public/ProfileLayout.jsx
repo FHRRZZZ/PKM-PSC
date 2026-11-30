@@ -38,10 +38,10 @@ export default function ProfileLayout({ title, crumbs = [], menu = [], prev, nex
       </section>
 
       {/* Body */}
-      <div className={`mx-auto max-w-6xl px-4 sm:px-6 ${menuHorizontal ? 'py-6' : 'py-10'} ${!menuHorizontal && menu.length > 0 ? 'grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12' : ''}`}>
+      <div className={`mx-auto max-w-6xl px-4 sm:px-6 ${menuHorizontal ? 'py-6' : 'py-10'} ${!menuHorizontal && menu.length > 0 ? 'grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12' : ''}`}>
         {/* Navigasi halaman: dapat tampil horizontal sebagai sub-navbar */}
         {menu.length > 0 && (
-          <aside className={menuHorizontal ? 'mb-8' : 'mb-8 lg:mb-0'}>
+          <aside className={`min-w-0 ${menuHorizontal ? 'mb-8' : 'mb-8 lg:mb-0'}`}>
             <nav
               aria-label="Menu halaman"
               className={menuHorizontal

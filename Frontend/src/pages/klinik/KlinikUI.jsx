@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import MessageError from '../../components/MessageError';
 import { Image, Upload } from '../../components/Icons';
-import { getSelectedKlinikId, klinikApi } from '../../api/klinik';
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -36,13 +35,6 @@ export function useFlash() {
 }
 
 export function PageHeader({ title, desc, crumb }) {
-  const [clinicName, setClinicName] = useState('Klinik terpilih');
-  useEffect(() => {
-    klinikApi.list().then((items) => {
-      const selected = items.find((item) => String(item.id) === String(getSelectedKlinikId()));
-      if (selected?.nama) setClinicName(selected.nama);
-    }).catch(() => {});
-  }, []);
   return (
     <div className="relative mb-7 overflow-hidden rounded-2xl bg-[#182433] px-5 py-6 text-white shadow-[0_18px_40px_-24px_rgba(15,23,42,.8)] sm:px-7 sm:py-7">
       <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-red-600/20 blur-2xl" />
@@ -58,11 +50,8 @@ export function PageHeader({ title, desc, crumb }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/admin/klinik" className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/20">
-              ← Daftar Klinik
+              ← Daftar Layanan
             </Link>
-            <span className="w-fit rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-slate-200">
-              {clinicName}
-            </span>
           </div>
         </div>
       </div>

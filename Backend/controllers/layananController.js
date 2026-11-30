@@ -14,6 +14,12 @@ function validTarif(value) {
     );
 }
 
+function parseBoolean(value) {
+    if (value === true || value === 'true') return true;
+    if (value === false || value === 'false') return false;
+    return value;
+}
+
 exports.getAllLayanan = async (req, res) => {
     try {
         const jenis = req.query.jenis === 'klinik' ? 'klinik' : 'ambulans';
@@ -80,8 +86,8 @@ exports.createLayanan = async (req, res) => {
         const urutan = body.urutan === undefined
             ? (lastUrutan === null ? 0 : Number(lastUrutan) + 1)
             : body.urutan;
-        const isActive = body.is_active === undefined ? true : body.is_active === true || body.is_active === 'true' ? true : body.is_active;
-        const tarifIsActive = body.tarif_is_active === undefined ? false : body.tarif_is_active === true || body.tarif_is_active === 'true' ? true : body.tarif_is_active;
+        const isActive = body.is_active === undefined ? true : parseBoolean(body.is_active);
+        const tarifIsActive = body.tarif_is_active === undefined ? false : parseBoolean(body.tarif_is_active);
         const tarif = body.tarif === undefined ? null : body.tarif;
         if (!isNonNegativeInteger(urutan)) {
             return res.status(400).json({ message: 'urutan must be a non-negative integer' });
@@ -170,10 +176,11 @@ exports.updateLayanan = async (req, res) => {
         }
         for (const field of ['tarif_is_active', 'is_active']) {
             if (body[field] !== undefined) {
-                if (typeof body[field] !== 'boolean' && !['true', 'false'].includes(body[field])) {
+                const value = parseBoolean(body[field]);
+                if (typeof value !== 'boolean') {
                     return res.status(400).json({ message: `${field} must be a boolean` });
                 }
-                updates[field] = body[field] === true || body[field] === 'true';
+                updates[field] = value;
             }
         }
         if (body.urutan !== undefined) {

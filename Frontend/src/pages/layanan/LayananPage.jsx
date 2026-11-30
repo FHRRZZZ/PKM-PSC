@@ -132,10 +132,10 @@ export default function LayananPage({ clinicCatalog = false }) {
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             {clinicCatalog && (
               <Link
-                to="/admin/klinik/informasi"
+                to="/admin/klinik/profil"
                 className="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 sm:w-auto"
               >
-                Edit Informasi Klinik
+                Edit Profil Klinik
               </Link>
             )}
             <Button
@@ -206,7 +206,7 @@ export default function LayananPage({ clinicCatalog = false }) {
                     <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 p-4 text-xs">
                       {clinicCatalog && (
                         <Link
-                          to={`/admin/klinik/kelola?klinik_id=1&layanan_id=${item.id}`}
+                          to={`/admin/klinik/kelola?layanan_id=${item.id}`}
                           className="mr-auto rounded-lg bg-red-700 px-3 py-2 font-semibold text-white transition-colors hover:bg-red-800"
                         >
                           Lengkapi Data

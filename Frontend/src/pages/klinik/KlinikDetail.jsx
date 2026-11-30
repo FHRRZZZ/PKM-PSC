@@ -1,47 +1,48 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
+import { getGaleriPSC } from '../../api/galeriPsc';
+import { getLayananPublik } from '../../api/layanan';
 import {
   alurApi,
   dokterApi,
-  galeriApi,
   getProfil,
   jadwalApi,
   jamApi,
-  penjaminanApi,
   strukturApi,
-  getSelectedKlinikId,
-  setSelectedKlinikId,
 } from '../../api/klinik';
 import { fotoUrl } from '../berita/BeritaUtils';
 import {
   URUTAN_HARI,
   aktif,
   formatJam,
+  groupAlurBerobat,
   namaHariIni,
   normalHari,
   statusBuka,
   toArray,
   urutHari,
   useNow,
-} from './klinikUtils';
+} from './KlinikUtils';
 
 const SECTIONS = [
   { slug: 'profil-klinik', label: 'Profil Klinik' },
+  { slug: 'layanan-klinik', label: 'Layanan Klinik' },
   { slug: 'jam-operasional', label: 'Jam Operasional' },
   { slug: 'dokter-jadwal', label: 'Dokter & Jadwal' },
   { slug: 'struktur-organisasi', label: 'Struktur Organisasi' },
   { slug: 'informasi-pasien', label: 'Informasi Pasien' },
-  { slug: 'galeri-fasilitas', label: 'Galeri Fasilitas' },
+  { slug: 'galeri-psc', label: 'Galeri PSC' },
 ];
 
-const buildMenu = (klinikId) => SECTIONS.map((s) => ({
+const buildMenu = () => SECTIONS.map((s) => ({
   label: s.label,
-  to: `/klinik/${s.slug}?klinik_id=${encodeURIComponent(klinikId)}`,
+  to: `/tentang/${s.slug}`,
 }));
 
 const AMBIL = {
   'profil-klinik': async () => ({ profil: await getProfil() }),
+  'layanan-klinik': async () => ({ layanan: toArray(await getLayananPublik('klinik')) }),
   'jam-operasional': async () => ({ jam: toArray(await jamApi.list()) }),
   'dokter-jadwal': async () => {
     const [d, j] = await Promise.all([dokterApi.list(), jadwalApi.list()]);
@@ -49,10 +50,9 @@ const AMBIL = {
   },
   'struktur-organisasi': async () => ({ struktur: toArray(await strukturApi.list()) }),
   'informasi-pasien': async () => {
-    const [alur, penjaminan] = await Promise.all([alurApi.list(), penjaminanApi.list()]);
-    return { alur: toArray(alur), penjaminan: toArray(penjaminan) };
+    return { alur: toArray(await alurApi.list()) };
   },
-  'galeri-fasilitas': async () => ({ galeri: toArray(await galeriApi.list()) }),
+  'galeri-psc': async () => ({ galeri: toArray(await getGaleriPSC()) }),
 };
 
 function BadgeHariIni() {
@@ -338,41 +338,276 @@ function ProfilPublik({ profil }) {
   );
 }
 
-function StrukturPublik({ rows }) {
-  const aktifRows = rows.filter((item) => aktif(item.is_active));
-  if (!aktifRows.length) return <p className="text-slate-500">Struktur organisasi belum tersedia.</p>;
-  return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{aktifRows.map((item) => <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-xs font-bold uppercase tracking-wide text-red-700">{item.jabatan}</p><h3 className="mt-2 text-lg font-bold text-slate-900">{item.nama}</h3></article>)}</div>;
+function buildStructureTree(rows) {
+  const activeRows = rows
+    .filter((item) => aktif(item.is_active))
+    .sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0));
+  const nodes = new Map(activeRows.map((item) => [item.id, { ...item, children: [] }]));
+  const roots = [];
+
+  nodes.forEach((node) => {
+    const parent = nodes.get(node.parent_id);
+    if (parent && parent !== node) parent.children.push(node);
+    else roots.push(node);
+  });
+
+  return roots;
 }
 
-function InformasiPasienPublik({ alur, penjaminan }) {
-  const langkah = alur.filter((item) => aktif(item.is_active)).sort((a, b) => a.urutan - b.urutan);
-  const jaminan = penjaminan.filter((item) => aktif(item.is_active)).sort((a, b) => a.urutan - b.urutan);
-  return <div className="grid gap-6 lg:grid-cols-2"><section><h3 className="mb-3 text-lg font-bold text-slate-900">Alur Berobat</h3><div className="space-y-3">{langkah.map((item, index) => <article key={item.id} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-bold text-red-700">{index + 1}</span><div><h4 className="font-bold text-slate-900">{item.judul}</h4><p className="mt-1 text-sm leading-6 text-slate-600">{item.deskripsi}</p></div></article>)}</div></section><section><h3 className="mb-3 text-lg font-bold text-slate-900">Penjaminan</h3><div className="space-y-3">{jaminan.map((item) => <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h4 className="font-bold text-slate-900">{item.nama}</h4><p className="mt-1 text-sm leading-6 text-slate-600">{item.deskripsi || 'Informasi penjaminan tersedia di klinik.'}</p></article>)}</div></section></div>;
+function OrgFoto({ src, nama }) {
+  const [gagal, setGagal] = useState(false);
+  const url = fotoUrl(src);
+  const inisial = String(nama || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((kata) => kata[0])
+    .join('')
+    .toUpperCase();
+
+  return (
+    <div
+      role="img"
+      aria-label={nama}
+      className="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-red-900 to-red-600 text-lg font-bold text-white"
+    >
+      {url && !gagal ? (
+        <img
+          src={url}
+          alt=""
+          className="h-full w-full object-cover"
+          onError={() => setGagal(true)}
+        />
+      ) : (
+        <span>{inisial}</span>
+      )}
+    </div>
+  );
+}
+
+function OrgNode({ node }) {
+  return (
+    <li className="flex flex-col items-center">
+      <article className="w-40 rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm sm:w-44">
+        <OrgFoto key={fotoUrl(node.foto) || node.id} src={node.foto} nama={node.nama} />
+        <h3 className="mt-2 break-words text-sm font-bold text-slate-900">{node.nama}</h3>
+        <p className="break-words text-xs text-red-700">{node.jabatan}</p>
+      </article>
+      {node.children.length > 0 && (
+        <>
+          <span className="h-5 w-px bg-slate-300" aria-hidden="true" />
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-6 border-t border-slate-300 pt-5">
+            {node.children.map((child) => (
+              <OrgNode key={child.id} node={child} />
+            ))}
+          </ul>
+        </>
+      )}
+    </li>
+  );
+}
+
+function StrukturPublik({ rows }) {
+  const roots = buildStructureTree(rows);
+  if (!roots.length) return <p className="text-slate-500">Struktur organisasi belum tersedia.</p>;
+
+  return (
+    <div className="overflow-x-auto pb-2">
+      <ul className="flex min-w-max flex-wrap justify-center gap-x-4 gap-y-6 sm:min-w-0">
+        {roots.map((node) => (
+          <OrgNode key={node.id} node={node} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function InformasiPasienPublik({ alur }) {
+  const carouselRef = useRef(null);
+  const [activeGroup, setActiveGroup] = useState(0);
+  const groups = useMemo(() => groupAlurBerobat(alur), [alur]);
+
+  const goToGroup = (index) => {
+    const carousel = carouselRef.current;
+    if (!carousel || !groups.length) return;
+    const nextIndex = Math.max(0, Math.min(index, groups.length - 1));
+    carousel.scrollTo({
+      left: nextIndex * carousel.clientWidth,
+      behavior: 'smooth',
+    });
+    setActiveGroup(nextIndex);
+  };
+
+  const syncActiveGroup = (event) => {
+    const carousel = event.currentTarget;
+    if (carousel.clientWidth > 0) {
+      setActiveGroup(Math.round(carousel.scrollLeft / carousel.clientWidth));
+    }
+  };
+
+  return (
+    <section>
+      <h3 className="mb-3 text-lg font-bold text-slate-900">Alur Berobat</h3>
+      {groups.length === 0 ? (
+        <p className="text-slate-500">Alur berobat belum tersedia.</p>
+      ) : (
+        <>
+          <div
+            ref={carouselRef}
+            onScroll={syncActiveGroup}
+            className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
+            style={{ scrollbarWidth: 'none' }}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Kategori alur berobat"
+          >
+            {groups.map((group) => (
+              <div key={group.key} className="min-w-full snap-start px-1 py-2">
+                <header className="mb-6 text-center">
+                  <h4 className="text-2xl font-bold text-slate-900 sm:text-3xl">{group.judul}</h4>
+                  {group.deskripsi && (
+                    <p className="mx-auto mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+                      {group.deskripsi}
+                    </p>
+                  )}
+                </header>
+                <div className="space-y-3">
+                  {group.items.map((item, index) => (
+                    <article key={item.id} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-bold text-red-700">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <h5 className="font-bold text-slate-900">{item.judul}</h5>
+                        <p className="mt-1 text-sm leading-6 text-slate-600">{item.deskripsi}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          {groups.length > 1 && (
+            <div className="mt-5 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => goToGroup(activeGroup - 1)}
+                disabled={activeGroup === 0}
+                aria-label="Kategori sebelumnya"
+                className="rounded-full border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ←
+              </button>
+              <div className="flex items-center gap-2" aria-label="Pilih kategori alur berobat">
+                {groups.map((group, index) => (
+                  <button
+                    key={group.key}
+                    type="button"
+                    onClick={() => goToGroup(index)}
+                    aria-label={`Buka kategori ${index + 1}: ${group.judul}`}
+                    aria-current={activeGroup === index ? 'true' : undefined}
+                    className={`h-2.5 rounded-full transition-all ${
+                      activeGroup === index ? 'w-7 bg-red-700' : 'w-2.5 bg-slate-300'
+                    }`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => goToGroup(activeGroup + 1)}
+                disabled={activeGroup === groups.length - 1}
+                aria-label="Kategori berikutnya"
+                className="rounded-full border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                →
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
 }
 
 function GaleriPublik({ items }) {
-  const list = items.filter((item) => aktif(item.is_active));
-  if (!list.length) return <p className="text-slate-500">Galeri fasilitas belum tersedia.</p>;
-  return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{list.map((item) => <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><img src={fotoUrl(item.foto) || '/image/intro.webp'} alt={item.judul} className="aspect-[4/3] w-full object-cover" /><div className="p-4"><h3 className="font-bold text-slate-900">{item.judul}</h3>{item.deskripsi && <p className="mt-1 text-sm leading-6 text-slate-600">{item.deskripsi}</p>}</div></article>)}</div>;
+  const galeri = items
+    .filter((item) => aktif(item.is_active))
+    .sort((a, b) => a.urutan - b.urutan);
+
+  if (!galeri.length) return <p className="text-slate-500">Belum ada foto Galeri PSC.</p>;
+
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {galeri.map((item) => (
+        <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <img
+            src={fotoUrl(item.foto) || '/image/intro.webp'}
+            alt={item.judul}
+            className="aspect-[4/3] w-full object-cover"
+          />
+          <div className="p-4">
+            <h3 className="font-bold text-slate-900">{item.judul}</h3>
+            {item.deskripsi && <p className="mt-1 text-sm leading-6 text-slate-600">{item.deskripsi}</p>}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function LayananKlinikPublik({ items }) {
+  if (!items.length) return <p className="text-slate-500">Belum ada layanan klinik yang tersedia.</p>;
+
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <Link
+          key={item.id}
+          to={`/layanan/${item.slug}?jenis=klinik`}
+          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-red-200 hover:shadow-lg"
+        >
+          <img
+            src={fotoUrl(item.foto) || '/image/intro.webp'}
+            alt={item.nama}
+            className="aspect-[4/3] w-full object-cover"
+          />
+          <div className="p-4">
+            <h3 className="font-bold text-slate-900 group-hover:text-red-700">{item.nama}</h3>
+            {item.deskripsi && <p className="mt-1 line-clamp-3 text-sm leading-6 text-slate-600">{item.deskripsi}</p>}
+            <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">
+              {item.tarif_is_active && item.tarif
+                ? `Tarif mulai Rp${Number(item.tarif).toLocaleString('id-ID')}`
+                : 'Informasi layanan tersedia di klinik'}
+            </p>
+            <span className="mt-3 inline-flex text-sm font-bold text-red-700">Lihat detail →</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
 }
 
 export default function KlinikDetail() {
   const { slug } = useParams();
-  const [searchParams] = useSearchParams();
-  const klinikId = searchParams.get('klinik_id') || getSelectedKlinikId();
-  const menu = useMemo(() => buildMenu(klinikId), [klinikId]);
+  const { pathname } = useLocation();
+  const menu = useMemo(() => buildMenu(), []);
   const now = useNow();
-  const index = SECTIONS.findIndex((s) => s.slug === slug);
+  const aliases = {
+    profil: 'profil-klinik',
+    'klinik-detail': 'profil-klinik',
+    'galeri-fasilitas': 'galeri-psc',
+  };
+  const sectionSlug =
+    !slug
+      ? 'profil-klinik'
+      : aliases[slug] || slug;
+  const index = SECTIONS.findIndex((s) => s.slug === sectionSlug);
   const section = index >= 0 ? SECTIONS[index] : null;
 
   const [data, setData] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [profil, setProfil] = useState(null);
-
-  useEffect(() => {
-    if (searchParams.get('klinik_id')) setSelectedKlinikId(searchParams.get('klinik_id'));
-  }, [searchParams]);
 
   useEffect(() => {
     getProfil().then(setProfil).catch(() => {});
@@ -394,6 +629,12 @@ export default function KlinikDetail() {
   }, [section]);
 
   if (!slug) return <Navigate to={menu[0].to} replace />;
+  if (pathname.startsWith('/klinik/')) {
+    return <Navigate to={`/tentang/${sectionSlug}`} replace />;
+  }
+  if (aliases[slug]) {
+    return <Navigate to={`/tentang/${sectionSlug}`} replace />;
+  }
 
   const prev = index > 0 ? menu[index - 1] : null;
   const next = index >= 0 && index < menu.length - 1 ? menu[index + 1] : null;
@@ -446,6 +687,7 @@ export default function KlinikDetail() {
           </section>
           <h2 className="mb-6 break-words text-2xl font-bold text-slate-900 sm:text-3xl">{section.label}</h2>
           {section.slug === 'profil-klinik' && <ProfilPublik profil={data.profil || profil} />}
+          {section.slug === 'layanan-klinik' && <LayananKlinikPublik items={data.layanan || []} />}
           {section.slug === 'jam-operasional' && <JamOperasional rows={data.jam || []} now={now} />}
           {section.slug === 'dokter-jadwal' && (
             <div className="space-y-10">
@@ -457,8 +699,8 @@ export default function KlinikDetail() {
             </div>
           )}
           {section.slug === 'struktur-organisasi' && <StrukturPublik rows={data.struktur || []} />}
-          {section.slug === 'informasi-pasien' && <InformasiPasienPublik alur={data.alur || []} penjaminan={data.penjaminan || []} />}
-          {section.slug === 'galeri-fasilitas' && <GaleriPublik items={data.galeri || []} />}
+          {section.slug === 'informasi-pasien' && <InformasiPasienPublik alur={data.alur || []} />}
+          {section.slug === 'galeri-psc' && <GaleriPublik items={data.galeri || []} />}
         </article>
       )}
     </ProfileLayout>

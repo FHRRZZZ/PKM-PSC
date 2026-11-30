@@ -7,6 +7,36 @@ export const aktif = (v) => v !== false && v !== 0 && v !== '0';
 
 export const toArray = (res) => (Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : []);
 
+export function groupAlurBerobat(rows) {
+  const grouped = new Map();
+  const ordered = (Array.isArray(rows) ? rows : [])
+    .filter((item) => aktif(item.is_active))
+    .sort((a, b) =>
+      Number(a.kategori_id || 0) - Number(b.kategori_id || 0) ||
+      Number(a.urutan || 0) - Number(b.urutan || 0) ||
+      Number(a.id || 0) - Number(b.id || 0)
+    );
+
+  for (const item of ordered) {
+    const kategori = item.kategori || {};
+    const key = item.kategori_id || kategori.id || 'umum';
+    let group = grouped.get(key);
+    if (!group) {
+      group = {
+        key,
+        nama: kategori.nama || 'Umum',
+        judul: kategori.judul || kategori.nama || 'Alur Berobat',
+        deskripsi: kategori.deskripsi || '',
+        items: [],
+      };
+      grouped.set(key, group);
+    }
+    group.items.push(item);
+  }
+
+  return Array.from(grouped.values());
+}
+
 // "senin", "Jum'at" -> "Senin", "Jumat"
 export function normalHari(h) {
   const s = String(h || '').trim().toLowerCase().replace("'", '');

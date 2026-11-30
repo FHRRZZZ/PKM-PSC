@@ -8,9 +8,11 @@ export const tokenStorage = {
 };
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, details = null) {
     super(message);
     this.status = status;
+    this.retryAfterSeconds = details?.retryAfterSeconds || 0;
+    this.attemptsRemaining = details?.attemptsRemaining;
   }
 }
 
@@ -44,7 +46,7 @@ export async function request(path, { method = 'GET', body, auth = true } = {}) 
 
   if (!res.ok) {
     if (res.status === 401 && auth) onUnauthorized?.();
-    throw new ApiError(data?.message || 'Terjadi kesalahan', res.status);
+    throw new ApiError(data?.message || 'Terjadi kesalahan', res.status, data);
   }
   return data;
 }
