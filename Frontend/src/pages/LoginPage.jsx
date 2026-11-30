@@ -50,34 +50,81 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-white">
       {/* Sisi Kiri: Panel Dekoratif Merah (Hidden di layar mobile kecil, muncul di lg) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-b from-[#A30A0A] to-[#600303] text-white flex-col justify-between p-12 relative overflow-hidden">
-        {/* Konten Bagian Tengah */}
-        <div className="my-auto max-w-lg">
-          {/* Logo / Shield Badge */}
-          <div className="mb-8">
-            <div className="w-24 h-24 rounded-2xl flex items-center justify-center overflow-hidden">
-              <img 
-                src="/image/logo.png" 
-                alt="Logo Kota Depok 119" 
-                className="w-full h-full object-contain"
-              />
-            </div>
-          </div>
-
-          <h1 className="text-4xl font-extrabold tracking-tight mb-3">
-            PSC 119
-          </h1>
-          <h2 className="text-2xl font-bold text-red-100 mb-4">
-            Dinas Kesehatan Kota Depok
-          </h2>
-          <p className="text-red-200 text-sm leading-relaxed">
-            Dinas Kesehatan Kota Depok. Masuk untuk memantau dan menangani laporan darurat medis dengan cepat.
-          </p>
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#8C0808] via-[#A30A0A] to-[#4A0202] text-white flex-col justify-between p-12 relative overflow-hidden">
+        {/* Dekorasi latar */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+          <div className="absolute -bottom-40 -left-24 h-80 w-80 rounded-full bg-red-400/20 blur-3xl" />
+          <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]" />
+          <svg className="absolute right-0 top-0 h-full w-2/3 opacity-10" viewBox="0 0 400 600" fill="none" preserveAspectRatio="xMaxYMid slice">
+            <path d="M60 600 L200 300 L280 460 L340 180 L400 320 L400 600 Z" fill="white" />
+            <path d="M0 600 L80 420 L160 600 Z" fill="white" />
+          </svg>
+          {/* garis EKG */}
+          <svg className="absolute bottom-40 left-0 w-full opacity-20" viewBox="0 0 600 60" fill="none" preserveAspectRatio="none">
+            <path d="M0 30 H120 L140 8 L160 52 L180 14 L200 46 L215 30 H340 L360 10 L380 50 L400 30 H600" stroke="white" strokeWidth="2" />
+          </svg>
         </div>
 
-        {/* Footer Sisi Kiri (Opsional dekorasi) */}
-        <div className="text-xs text-red-300">
-          Sistem Informasi Kegawatdaruratan Medis Terpadu
+        {/* Header: logo + badge */}
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 overflow-hidden rounded-2xl bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur">
+              <img src="/image/logo.png" alt="Logo Kota Depok 119" className="h-full w-full object-contain" />
+            </div>
+            <div>
+              <p className="text-lg font-extrabold tracking-tight">PSC 119</p>
+              <p className="text-xs text-red-200">Dinas Kesehatan Kota Depok</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20 backdrop-blur">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            Siaga 24/7
+          </span>
+        </div>
+
+        {/* Konten Bagian Tengah */}
+        <div className="relative my-auto max-w-lg">
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight mb-3">
+            Sistem Informasi<br />Kegawatdaruratan Medis
+          </h1>
+          <p className="text-red-200 text-sm leading-relaxed max-w-md">
+            Satu pintu untuk memantau laporan darurat, mengelola klinik, layanan,
+            dan konten publik PSC 119 Kota Depok — cepat, terpadu, dan responsif.
+          </p>
+
+          {/* Statistik */}
+          <div className="mt-8 grid grid-cols-3 gap-3">
+            {[['24/7', 'Siaga Darurat'], ['119', 'Nomor Panggilan'], ['<10mnt', 'Respons Cepat']].map(([angka, label]) => (
+              <div key={label} className="rounded-xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur">
+                <p className="text-xl font-extrabold">{angka}</p>
+                <p className="mt-0.5 text-[11px] text-red-200">{label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Daftar keunggulan */}
+          <ul className="mt-8 space-y-3 text-sm">
+            {[
+              'Pantau laporan darurat medis secara real-time',
+              'Kelola klinik, jadwal dokter, dan fasilitas',
+              'Perbarui berita, layanan, dan galeri publik',
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/15 text-[11px] ring-1 ring-white/20">✓</span>
+                <span className="text-red-100">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Footer Sisi Kiri */}
+        <div className="relative flex items-center justify-between text-xs text-red-300">
+          <span>Sistem Informasi Kegawatdaruratan Medis Terpadu</span>
+          <span className="font-semibold text-red-200">Kota Depok · PSC 119</span>
         </div>
       </div>
 
@@ -97,11 +144,14 @@ export default function LoginPage() {
         {/* Konten Utama Form */}
         <div className="max-w-md w-full mx-auto my-auto py-8">
           <div className="text-center mb-8">
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-red-50 ring-1 ring-red-100 lg:hidden">
+              <img src="/image/logo.png" alt="Logo PSC 119" className="h-10 w-10 object-contain" />
+            </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
               Masuk Akun
             </h2>
             <p className="text-sm text-stone-500 mt-1">
-              Layanan Kegawatdaruratan PSC 119
+              Panel CMS · Layanan Kegawatdaruratan PSC 119
             </p>
           </div>
 
