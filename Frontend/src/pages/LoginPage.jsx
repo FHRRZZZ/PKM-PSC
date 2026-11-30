@@ -69,7 +69,7 @@ export default function LoginPage() {
         {/* Header: logo + badge */}
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 overflow-hidden rounded-2xl bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur">
+            <div className="h-16 w-16 overflow-hidden rounded-md bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur">
               <img src="/image/logo.png" alt="Logo Kota Depok 119" className="h-full w-full object-contain" />
             </div>
             <div>
@@ -99,7 +99,7 @@ export default function LoginPage() {
           {/* Statistik */}
           <div className="mt-8 grid grid-cols-3 gap-3">
             {[['24/7', 'Siaga Darurat'], ['119', 'Nomor Panggilan'], ['<10mnt', 'Respons Cepat']].map(([angka, label]) => (
-              <div key={label} className="rounded-xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur">
+              <div key={label} className="rounded-md bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur">
                 <p className="text-xl font-extrabold">{angka}</p>
                 <p className="mt-0.5 text-[11px] text-red-200">{label}</p>
               </div>
@@ -144,7 +144,7 @@ export default function LoginPage() {
         {/* Konten Utama Form */}
         <div className="max-w-md w-full mx-auto my-auto py-8">
           <div className="text-center mb-8">
-            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-red-50 ring-1 ring-red-100 lg:hidden">
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-md bg-red-50 ring-1 ring-red-100 lg:hidden">
               <img src="/image/logo.png" alt="Logo PSC 119" className="h-10 w-10 object-contain" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
@@ -157,7 +157,7 @@ export default function LoginPage() {
 
           {/* Notifikasi Error dari Backend */}
           {error && (
-            <div className="mb-6 p-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mb-6 p-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-md">
               {error}
               {attemptsRemaining !== null && attemptsRemaining > 0 && (
                 <p className="mt-1">Sisa percobaan: {attemptsRemaining}.</p>
@@ -177,7 +177,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@gmail.com"
-                className="w-full px-4 py-3 bg-white border border-stone-300 rounded-lg text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition-all"
+                className="w-full px-4 py-3 bg-white border border-stone-300 rounded-md text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition-all"
               />
             </div>
 
@@ -193,7 +193,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan kata sandi Anda"
-                  className="w-full px-4 py-3 bg-white border border-stone-300 rounded-lg text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition-all pr-10"
+                  className="w-full px-4 py-3 bg-white border border-stone-300 rounded-md text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition-all pr-10"
                 />
                 <button
                   type="button"
@@ -234,7 +234,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading || cooldownSeconds > 0}
-              className="w-full py-3 px-4 bg-[#A30A0A] hover:bg-[#850808] text-white font-semibold rounded-lg shadow-md transition-colors text-sm disabled:opacity-50"
+              className="w-full py-3 px-4 bg-[#A30A0A] hover:bg-[#850808] text-white font-semibold rounded-md shadow-md transition-colors text-sm disabled:opacity-50"
             >
               {loading ? 'Memproses...' : cooldownSeconds > 0 ? `Coba lagi dalam ${cooldownSeconds} detik` : 'Login'}
             </button>
