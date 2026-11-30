@@ -97,7 +97,7 @@ export default function Navbar() {
   const linkClass = (item, mobile = false) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
     if (mobile) {
-      return `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
+      return `block rounded-md px-4 py-3 text-sm font-semibold transition ${
         active
           ? "bg-red-50 text-red-700"
           : "text-gray-700 hover:bg-gray-50 hover:text-red-700"
@@ -119,7 +119,7 @@ export default function Navbar() {
         key={child.to}
         to={child.to}
         onClick={mobile ? () => setOpen(false) : undefined}
-        className={`block rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-red-50 hover:text-red-700 ${
+        className={`block rounded-md px-3 py-2 text-sm text-slate-700 transition hover:bg-red-50 hover:text-red-700 ${
           mobile ? "pl-7" : ""
         }`}
       >
@@ -133,7 +133,7 @@ export default function Navbar() {
       <div
         className={`mx-auto bg-white transition-all duration-300 ease-in-out ${
           floating
-            ? "w-[calc(100%-2rem)] max-w-[1100px] translate-y-4 rounded-[30px] bg-white/90 shadow-lg backdrop-blur-md"
+            ? "w-[calc(100%-2rem)] max-w-[1100px] translate-y-4 rounded-md bg-white/90 shadow-lg backdrop-blur-md"
             : "w-full max-w-full translate-y-0 rounded-none shadow-sm"
         }`}
       >
@@ -172,7 +172,7 @@ export default function Navbar() {
                 </Link>
                 {item.children && (
                   <div className="invisible absolute left-0 top-full z-50 w-64 pt-3 opacity-0 transition duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                    <div className="max-h-80 overflow-y-auto rounded-xl border border-slate-100 bg-white p-2 shadow-xl">
+                    <div className="max-h-80 overflow-y-auto rounded-md border border-slate-100 bg-white p-2 shadow-xl">
                       {menuContents(item)}
                     </div>
                   </div>
