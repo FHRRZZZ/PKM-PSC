@@ -78,7 +78,7 @@ function EmergencyButton({ href, children = "Hubungi Hotline", outline = false }
   return (
     <a
       href={href}
-      className={`inline-flex items-center justify-center rounded-lg px-5 py-3 text-sm font-bold transition ${
+      className={`inline-flex items-center justify-center rounded-md px-5 py-3 text-sm font-bold transition ${
         outline
           ? "border border-white/60 bg-white/10 text-white hover:bg-white/20"
           : "bg-gradient-to-b from-red-600 to-red-800 text-white shadow-md hover:brightness-110"
@@ -358,7 +358,7 @@ export default function DashboardPage() {
               href={WHATSAPP_AMBULANS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-green-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-800"
+              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-green-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-800"
             >
               Pesan Ambulans
             </a> */}
@@ -378,11 +378,11 @@ export default function DashboardPage() {
                 placeholder="Cari layanan tersedia"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                className="min-w-0 flex-1 rounded-lg border-0 bg-white px-4 py-3 text-sm text-gray-900 outline-none ring-red-300 focus:ring-2"
+                className="min-w-0 flex-1 rounded-md border-0 bg-white px-4 py-3 text-sm text-gray-900 outline-none ring-red-300 focus:ring-2"
               />
               <button
                 type="submit"
-                className="rounded-lg bg-white px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50"
+                className="rounded-md bg-white px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50"
               >
                 Cari
               </button>
@@ -415,7 +415,7 @@ export default function DashboardPage() {
 
       {/* STATISTIK */}
       <div className="relative z-10 mx-auto -mt-10 max-w-[1100px] px-5">
-        <div className="grid grid-cols-2 gap-4 rounded-2xl bg-white p-5 shadow-xl md:grid-cols-4 md:px-7">
+        <div className="grid grid-cols-2 gap-4 rounded-md bg-white p-5 shadow-xl md:grid-cols-4 md:px-7">
           {[
             ["24 Jam", "Siaga setiap hari"],
             ["119", "Satu nomor darurat"],
@@ -463,7 +463,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="overflow-hidden rounded-2xl">
+                <div className="overflow-hidden rounded-md">
                   <img
                     src={getIntroImageUrl(item.image)}
                     alt={item.title}
@@ -481,7 +481,7 @@ export default function DashboardPage() {
                 onClick={() => goToIntro(activeIntro - 1)}
                 disabled={activeIntro === 0}
                 aria-label="Intro sebelumnya"
-                className="rounded-full border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 ←
               </button>
@@ -504,7 +504,7 @@ export default function DashboardPage() {
                 onClick={() => goToIntro(activeIntro + 1)}
                 disabled={activeIntro === introSlides.length - 1}
                 aria-label="Intro berikutnya"
-                className="rounded-full border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 →
               </button>
@@ -515,7 +515,7 @@ export default function DashboardPage() {
 
       {/* AKSES CEPAT */}
       <section className="mx-auto max-w-[1100px] px-5 pb-14">
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
           <div className="grid md:grid-cols-[1.1fr_2fr]">
             <div className="bg-[#243042] px-6 py-6 text-white sm:px-8">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-300">Pusat informasi</p>
@@ -561,7 +561,7 @@ export default function DashboardPage() {
           <SectionTitle>Layanan Tersedia</SectionTitle>
 
           <div
-            className="mt-7 grid grid-cols-2 overflow-hidden rounded-xl shadow-md sm:grid-cols-4"
+            className="mt-7 grid grid-cols-2 overflow-hidden rounded-md shadow-md sm:grid-cols-4"
             role="tablist"
             aria-label="Kategori layanan"
           >
@@ -588,7 +588,7 @@ export default function DashboardPage() {
             className="mt-8 grid items-center gap-7 animate-fade-up md:grid-cols-[240px_1fr]"
             role="tabpanel"
           >
-            <div className="grid min-h-48 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-blue-900 via-blue-500 to-slate-200">
+            <div className="grid min-h-48 place-items-center overflow-hidden rounded-md bg-gradient-to-br from-blue-900 via-blue-500 to-slate-200">
               {selectedService?.foto ? (
                 <img
                   src={getImageUrl(selectedService.foto)}
@@ -599,7 +599,7 @@ export default function DashboardPage() {
                   }}
                 />
               ) : (
-                <div className="grid h-24 w-24 place-items-center rounded-2xl bg-white/90 text-4xl font-bold text-red-700 shadow-lg">
+                <div className="grid h-24 w-24 place-items-center rounded-md bg-white/90 text-4xl font-bold text-red-700 shadow-lg">
                   119
                 </div>
               )}
@@ -628,7 +628,7 @@ export default function DashboardPage() {
               {selectedService?.slug && (
                 <Link
                   to={`/layanan/${selectedService.slug}`}
-                  className="inline-flex items-center justify-center rounded-xl bg-red-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-800"
+                  className="inline-flex items-center justify-center rounded-md bg-red-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-800"
                 >
                   Lihat selengkapnya
                 </Link>
@@ -643,7 +643,7 @@ export default function DashboardPage() {
       <section id="klinik" className="scroll-mt-20 border-y border-slate-200 bg-[#eef2f6] py-14 sm:py-16">
         <div className="mx-auto max-w-[1100px] px-5">
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch">
-            <div className="relative min-h-[280px] overflow-hidden rounded-2xl bg-[#243042]">
+            <div className="relative min-h-[280px] overflow-hidden rounded-md bg-[#243042]">
               {clinic?.foto ? (
                 <img
                   src={getImageUrl(clinic.foto)}
@@ -669,7 +669,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+            <div className="rounded-md bg-white p-6 shadow-sm sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700">Informasi klinik</p>
@@ -716,7 +716,7 @@ export default function DashboardPage() {
                 {false && todayClinicSchedule.length ? (
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {todayClinicSchedule.slice(0, 4).map((schedule) => (
-                      <li key={schedule.id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2.5 text-sm">
+                      <li key={schedule.id} className="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-2.5 text-sm">
                         <span className="min-w-0 truncate font-medium text-slate-800">
                           {schedule.dokter?.nama || 'Dokter Klinik'}
                         </span>
@@ -727,7 +727,7 @@ export default function DashboardPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-3 rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-500">
+                  <p className="mt-3 rounded-md bg-slate-50 px-3 py-3 text-sm text-slate-500">
                     Belum ada jadwal praktik yang diinput untuk hari ini.
                   </p>
                 )}
@@ -736,13 +736,13 @@ export default function DashboardPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   to="/tentang/profil-klinik"
-                  className="inline-flex items-center rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800"
+                  className="inline-flex items-center rounded-md bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800"
                 >
                   Lihat detail klinik
                 </Link>
                 <Link
                   to="/klinik"
-                  className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:text-red-700"
+                  className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:text-red-700"
                 >
                   Lihat layanan klinik
                 </Link>
@@ -761,7 +761,7 @@ export default function DashboardPage() {
             <div className="mx-auto max-w-[1100px] px-5">
               {alurError ? (
                 <p
-                  className="mx-auto max-w-md rounded-lg bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700"
+                  className="mx-auto max-w-md rounded-md bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700"
                   role="alert"
                 >
                   {alurError}
@@ -797,7 +797,7 @@ export default function DashboardPage() {
                           {group.items.map((item, index) => (
                             <article
                               key={item.id}
-                              className="h-full min-w-0 rounded-lg border-t-4 border-red-700 bg-white px-5 py-6 text-center text-gray-900 shadow-sm"
+                              className="h-full min-w-0 rounded-md border-t-4 border-red-700 bg-white px-5 py-6 text-center text-gray-900 shadow-sm"
                             >
                               <div className="mx-auto mb-4 grid h-9 w-9 place-items-center rounded-full bg-red-700 text-sm font-bold text-white">
                                 {index + 1}
@@ -822,7 +822,7 @@ export default function DashboardPage() {
                         onClick={() => goToAlurCategory(activeAlurCategory - 1)}
                         disabled={activeAlurCategory === 0}
                         aria-label="Kategori alur sebelumnya"
-                        className="rounded-full border border-white/40 px-3 py-1.5 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-white/40 px-3 py-1.5 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         ←
                       </button>
@@ -850,7 +850,7 @@ export default function DashboardPage() {
                         onClick={() => goToAlurCategory(activeAlurCategory + 1)}
                         disabled={activeAlurCategory === alurGroups.length - 1}
                         aria-label="Kategori alur berikutnya"
-                        className="rounded-full border border-white/40 px-3 py-1.5 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-white/40 px-3 py-1.5 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         →
                       </button>
@@ -940,7 +940,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => setSelectedGaleri(item)}
                     aria-label={`Perbesar foto: ${item.judul}`}
-                    className="group min-w-[260px] flex-1 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="group min-w-[260px] flex-1 snap-start overflow-hidden rounded-md border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                   >
                     <img
                       src={getImageUrl(item.foto)}
@@ -968,7 +968,7 @@ export default function DashboardPage() {
                 onClick={() => setSelectedGaleri(null)}
               >
                 <div
-                  className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+                  className="relative w-full max-w-3xl overflow-hidden rounded-md border border-slate-200 bg-white shadow-2xl"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
@@ -1015,7 +1015,7 @@ export default function DashboardPage() {
               <Reveal
                 from="left"
                 className="w-full max-w-[420px] self-start sm:w-[60%] sm:max-w-none">
-                <article className="relative rounded-lg bg-white p-4 text-xs shadow-md">
+                <article className="relative rounded-md bg-white p-4 text-xs shadow-md">
                   <div
                     className={`absolute -left-3 -top-2 grid h-7 w-7 place-items-center rounded-full text-[9px] font-bold text-white ${
                       review.blue ? "bg-blue-600" : "bg-pink-600"
@@ -1059,7 +1059,7 @@ export default function DashboardPage() {
                   delay={150}
                   className="w-full max-w-[380px] self-end sm:w-[55%] sm:max-w-none"
                 >
-                  <article className="relative rounded-lg bg-white p-4 text-xs shadow-md">
+                  <article className="relative rounded-md bg-white p-4 text-xs shadow-md">
                     <div className="absolute -right-3 -top-2 grid h-7 w-7 place-items-center rounded-full bg-red-700 text-[9px] font-bold text-white">
                     119
                   </div>
