@@ -103,7 +103,7 @@ export default function Navbar() {
           : "text-gray-700 hover:bg-gray-50 hover:text-red-700"
       }`;
     }
-    return `text-xs font-semibold transition sm:text-sm ${
+    return `group relative inline-flex flex-col items-center text-xs font-semibold transition sm:text-sm ${
       active ? "text-red-700" : "text-gray-700 hover:text-red-700"
     }`;
   };
@@ -130,6 +130,30 @@ export default function Navbar() {
 
   return (
     <nav className={`${pinned ? "sticky" : "relative"} top-0 z-50`}>
+      {/* Info bar di atas navbar */}
+      <div className="hidden bg-[#243042] text-white md:block">
+        <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-5 py-2 text-xs sm:px-6">
+          <div className="flex items-center gap-5">
+            <a href="tel:119" className="inline-flex items-center gap-1.5 font-semibold text-red-200 transition hover:text-white">
+              <span aria-hidden="true">📞</span> Darurat: 119
+            </a>
+            <span className="inline-flex items-center gap-1.5 text-slate-300">
+              <span aria-hidden="true">📍</span> Jl. Nusantara No. 1, Kota Depok
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-slate-300">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Siaga 24/7
+            </span>
+          </div>
+          <Link to="/login" className="text-slate-300 transition hover:text-white">
+            Login Admin
+          </Link>
+        </div>
+      </div>
+
       <div
         className={`mx-auto bg-white transition-all duration-300 ease-in-out ${
           floating
@@ -169,6 +193,7 @@ export default function Navbar() {
                   className={linkClass(item)}
                 >
                   {item.label}
+                  <span aria-hidden="true" className={`mt-1 h-0.5 w-full origin-left transition-transform duration-200 group-hover:scale-x-100 ${(item.to === "/" ? pathname === "/" : pathname.startsWith(item.to)) ? "scale-x-100" : "scale-x-0"} bg-red-700`} />
                 </Link>
                 {item.children && (
                   <div className="invisible absolute left-0 top-full z-50 w-64 pt-3 opacity-0 transition duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
