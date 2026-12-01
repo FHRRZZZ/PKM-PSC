@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { href, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContextBaru';
+import { LOGIN_PATH } from '../../utils/routes';
 import Icon from '../ui/Icon';
 
 const menus = [
@@ -58,7 +59,7 @@ export default function Sidebar() {
   const handleLogout = async () => {
     try {
       await logout();
-      navigate('/login', { replace: true });
+      navigate(LOGIN_PATH, { replace: true });
     } catch (error) {
       console.error('Logout gagal:', error);
     }

@@ -724,10 +724,10 @@ export default function DashboardPage() {
 
               <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
                 <Link
-                  to="/klinik"
+                  to="/tentang/profil-klinik"
                   className="inline-flex items-center rounded-md bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800"
                 >
-                  Lihat semua layanan klinik
+                  Profil Klinik
                 </Link>
               </div>
             </div>

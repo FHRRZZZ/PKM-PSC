@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import './index.css';
 import ProtectedRoute from "./components/ProtectedRoute";
+import { LOGIN_PATH } from "./utils/routes";
 
 // Eagerly load only the most critical public pages
 import DashboardPage from "./pages/DashboardPage";
@@ -49,7 +50,8 @@ function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route path={LOGIN_PATH} element={<LoginPage />} />
+          <Route path="/login" element={<Navigate to={LOGIN_PATH} replace />} />
           <Route path="/layanan" element={<LayananDetail />} />
           <Route path="/layanan/:slug" element={<LayananDetail />} />
           <Route path="/berita" element={<BeritaPublikPage />} />
