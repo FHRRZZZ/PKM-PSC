@@ -18,6 +18,7 @@ import {
     Image,
     Clock,
     StarPlus,
+    ArrowUpRight,
 } from 'lucide-react';
 
 const icons = {
@@ -40,6 +41,7 @@ const icons = {
     image: Image,
     clock: Clock,
     review: StarPlus,
+    'arrow-up-right': ArrowUpRight,
 };
 export default function Icon({
     name,

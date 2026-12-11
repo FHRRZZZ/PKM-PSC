@@ -209,9 +209,14 @@ const StrukturOrganisasi = sequelize.define('StrukturOrganisasi', {
         type: DataTypes.STRING(150),
         allowNull: false
     },
+    tipe: {
+        type: DataTypes.STRING(20),
+        allowNull: false,
+        defaultValue: 'anggota'
+    },
     jabatan: {
         type: DataTypes.STRING(150),
-        allowNull: false
+        allowNull: true
     },
     foto: {
         type: DataTypes.STRING(255),

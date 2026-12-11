@@ -81,9 +81,9 @@ function FotoDokter({ src, nama }) {
       <div
         role="img"
         aria-label={nama}
-        className="flex aspect-[4/3] w-full items-center justify-center bg-gradient-to-br from-red-900 to-red-600"
+        className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-900 to-red-600"
       >
-        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-2xl font-bold text-red-700 shadow-lg">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-lg font-bold text-red-700 shadow-lg">
           {inisial}
         </span>
       </div>
@@ -95,7 +95,7 @@ function FotoDokter({ src, nama }) {
       alt={nama}
       loading="lazy"
       onError={() => setGagal(true)}
-      className="aspect-[4/3] w-full bg-slate-100 object-cover object-top"
+      className="h-20 w-20 shrink-0 rounded-full bg-slate-100 object-cover object-top"
     />
   );
 }
@@ -195,29 +195,29 @@ function DaftarDokter({ dokter, jadwal }) {
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {list.map((d) => {
         const jadwalDokter = jadwalPerDokter.get(d.id) || [];
         return (
           <article
             key={d.id}
-            className="flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white"
+            className="flex min-w-0 items-start gap-3 rounded-md border border-slate-200 bg-white p-3"
           >
             <FotoDokter src={d.foto} nama={d.nama} />
-            <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="min-w-0">
-                <h3 className="break-words text-lg font-bold leading-snug text-slate-900">{d.nama}</h3>
+                <h3 className="break-words text-base font-bold leading-snug text-slate-900">{d.nama}</h3>
                 {d.spesialisasi && (
-                  <p className="mt-0.5 break-words text-sm font-medium text-red-700">{d.spesialisasi}</p>
+                  <p className="mt-0.5 break-words text-xs font-medium text-red-700">{d.spesialisasi}</p>
                 )}
               </div>
 
-              <div className="border-t border-slate-100 pt-3">
+              <div className="border-t border-slate-100 pt-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jadwal praktik</p>
                 {jadwalDokter.length === 0 ? (
-                  <p className="mt-1 text-sm text-slate-400">Belum ada jadwal.</p>
+                  <p className="mt-1 text-xs text-slate-400">Belum ada jadwal.</p>
                 ) : (
-                  <ul className="mt-1.5 space-y-1 text-sm">
+                  <ul className="mt-1 space-y-1 text-xs">
                     {jadwalDokter.map((j) => (
                       <li key={j.id} className="flex justify-between gap-3">
                         <span className="text-slate-700">{normalHari(j.hari)}</span>
@@ -318,15 +318,24 @@ function JadwalPraktik({ dokter, jadwal, now }) {
 
 function ProfilPublik({ profil }) {
   if (!profil) return <p className="text-slate-500">Profil klinik belum tersedia.</p>;
+  const foto = fotoUrl(profil.foto);
   return (
     <div className="grid gap-5 md:grid-cols-[1.25fr_.75fr]">
       <section className="rounded-md border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        {foto && (
+          <img
+            src={foto}
+            alt={`Foto ${profil.nama || 'klinik'}`}
+            className="mb-5 aspect-[16/7] w-full rounded-md bg-slate-100 object-cover"
+            loading="lazy"
+          />
+        )}
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-700">Tentang klinik</p>
         <h3 className="mt-2 text-xl font-bold text-slate-900">{profil.nama}</h3>
         <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{profil.deskripsi || 'Informasi profil klinik belum dilengkapi.'}</p>
         {profil.melayani && <div className="mt-5 border-t border-slate-100 pt-5"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Melayani</p><p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{profil.melayani}</p></div>}
       </section>
-      <section className="rounded-md bg-[#182433] p-5 text-white shadow-sm sm:p-7">
+      <section className="self-start rounded-md bg-[#182433] p-5 text-white shadow-sm sm:p-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-300">Informasi kontak</p>
         <dl className="mt-5 space-y-4 text-sm">
           <div><dt className="text-slate-400">Alamat</dt><dd className="mt-1 leading-6">{profil.alamat || 'Belum tersedia'}</dd></div>
@@ -387,12 +396,28 @@ function OrgFoto({ src, nama }) {
 }
 
 function OrgNode({ node }) {
+  const isUnit = node.tipe === 'unit';
+
   return (
     <li className="flex flex-col items-center">
-      <article className="w-40 rounded-md border border-slate-200 bg-white p-3 text-center shadow-sm sm:w-44">
-        <OrgFoto key={fotoUrl(node.foto) || node.id} src={node.foto} nama={node.nama} />
-        <h3 className="mt-2 break-words text-sm font-bold text-slate-900">{node.nama}</h3>
-        <p className="break-words text-xs text-red-700">{node.jabatan}</p>
+      <article
+        className={
+          isUnit
+            ? 'min-w-52 rounded-md border border-red-100 bg-red-50 px-6 py-4 text-center shadow-sm'
+            : 'w-40 rounded-md border border-slate-200 bg-white p-3 text-center shadow-sm sm:w-44'
+        }
+      >
+        {isUnit ? (
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-red-500">Unit</p>
+        ) : (
+          <OrgFoto key={fotoUrl(node.foto) || node.id} src={node.foto} nama={node.nama} />
+        )}
+        <h3 className={`${isUnit ? 'text-base text-red-900' : 'mt-2 text-sm text-slate-900'} break-words font-bold`}>
+          {node.nama}
+        </h3>
+        {!isUnit && node.jabatan && (
+          <p className="break-words text-xs text-red-700">{node.jabatan}</p>
+        )}
       </article>
       {node.children.length > 0 && (
         <>

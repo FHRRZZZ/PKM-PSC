@@ -13,6 +13,7 @@ import ForbiddenPage from "./pages/ForbiddenPage";
 const LayananDetail     = lazy(() => import('./pages/layanan/LayananDetail'));
 const BeritaPublikPage  = lazy(() => import('./pages/berita/BeritaPublikPage'));
 const BeritaDetailPublikPage = lazy(() => import('./pages/berita/BeritaDetailPublikPage'));
+const SearchPage        = lazy(() => import('./pages/SearchPage'));
 const KlinikCatalogPage = lazy(() => import('./pages/klinik/KlinikCatalogPage'));
 const KlinikDetail      = lazy(() => import('./pages/klinik/KlinikDetail'));
 const PanduanDetail     = lazy(() => import('./components/public/PanduanDetail'));
@@ -50,6 +51,7 @@ function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/pencarian" element={<SearchPage />} />
           <Route path={LOGIN_PATH} element={<LoginPage />} />
           <Route path="/login" element={<Navigate to={LOGIN_PATH} replace />} />
           <Route path="/layanan" element={<LayananDetail />} />

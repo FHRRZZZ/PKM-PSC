@@ -8,10 +8,14 @@ const { createLayanan } = require('../controllers/layananController');
 const { createIntro } = require('../controllers/homepageIntroController');
 const { dropRemovedHeroColumns } = require('../utils/heroMigrations');
 const { ensureHomepageIntroSchema } = require('../utils/homepageIntroMigrations');
-const { ensureAlurBerobatKategori } = require('../utils/clinicMigrations');
+const { ensureAlurBerobatKategori, ensureStrukturUnit } = require('../utils/clinicMigrations');
 const { createLoginAttemptLimiter } = require('../utils/loginAttemptLimiter');
-const { createKategoriAlur, updateKategoriAlur } = require('../controllers/klinikController');
-const { KategoriAlurBerobat } = require('../models/klinikModels');
+const {
+    createKategoriAlur,
+    createStruktur,
+    updateKategoriAlur
+} = require('../controllers/klinikController');
+const { KategoriAlurBerobat, StrukturOrganisasi } = require('../models/klinikModels');
 const { app } = require('../server');
 
 let server;
@@ -21,6 +25,57 @@ before(async () => {
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
     baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+
+test('structure units can be created without a position', async () => {
+    const originalCreate = StrukturOrganisasi.create;
+    StrukturOrganisasi.create = async (values) => values;
+    const response = {
+        statusCode: null,
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        json(body) {
+            this.body = body;
+            return this;
+        }
+    };
+
+    try {
+        await createStruktur({ body: { nama: 'Farmasi', tipe: 'unit' } }, response);
+
+        assert.equal(response.statusCode, 201);
+        assert.equal(response.body.nama, 'Farmasi');
+        assert.equal(response.body.tipe, 'unit');
+        assert.equal(response.body.jabatan, null);
+    } finally {
+        StrukturOrganisasi.create = originalCreate;
+    }
+});
+
+test('structure migration marks existing entries as members and allows unit titles without positions', async () => {
+    const queries = [];
+    const sequelize = {
+        async query(sql) {
+            queries.push(sql);
+            if (sql === 'SHOW COLUMNS FROM struktur_organisasi') {
+                return [[
+                    { Field: 'id' },
+                    { Field: 'nama' },
+                    { Field: 'jabatan', Null: 'NO' }
+                ]];
+            }
+            return [];
+        }
+    };
+
+    await ensureStrukturUnit(sequelize);
+
+    assert.deepEqual(queries.slice(1), [
+        "ALTER TABLE struktur_organisasi ADD COLUMN tipe VARCHAR(20) NOT NULL DEFAULT 'anggota'",
+        'ALTER TABLE struktur_organisasi MODIFY jabatan VARCHAR(150) NULL'
+    ]);
 });
 
 after(async () => {

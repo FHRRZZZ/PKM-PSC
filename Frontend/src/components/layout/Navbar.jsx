@@ -243,7 +243,9 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <img src="/image/logo.png" alt="" className="h-11 w-10 object-contain" />
               <span className="leading-tight">
-                <span className="block text-sm font-extrabold text-slate-900">PSC 119 Depok</span>
+                <span className="block text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+                  PSC 119 Depok
+                </span>
                 <span className="text-[10px] font-medium text-slate-500">Public Safety Center</span>
               </span>
             </div>

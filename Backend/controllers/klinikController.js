@@ -517,10 +517,14 @@ exports.getAllStruktur = async (req, res) => {
 exports.createStruktur = async (req, res) => {
   try {
     const body = req.body || {};
+    const tipe = body.tipe === undefined ? "anggota" : body.tipe;
+    if (tipe !== "anggota" && tipe !== "unit") {
+      return res.status(400).json({ message: "tipe is invalid" });
+    }
     if (typeof body.nama !== "string" || !body.nama.trim()) {
       return res.status(400).json({ message: "nama is required" });
     }
-    if (typeof body.jabatan !== "string" || !body.jabatan.trim()) {
+    if (tipe === "anggota" && (typeof body.jabatan !== "string" || !body.jabatan.trim())) {
       return res.status(400).json({ message: "jabatan is required" });
     }
     if (body.parent_id !== undefined && body.parent_id !== null) {
@@ -540,7 +544,8 @@ exports.createStruktur = async (req, res) => {
     }
     const struktur = await StrukturOrganisasi.create({
       nama: body.nama.trim(),
-      jabatan: body.jabatan.trim(),
+      tipe,
+      jabatan: tipe === "unit" ? null : body.jabatan.trim(),
       foto: req.file ? `/uploads/${req.file.filename}` : body.foto || null,
       parent_id: body.parent_id ? Number(body.parent_id) : null,
       urutan: body.urutan === undefined ? 0 : Number(body.urutan),

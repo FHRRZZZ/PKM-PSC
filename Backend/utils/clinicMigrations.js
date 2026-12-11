@@ -68,4 +68,20 @@ async function ensureAlurBerobatKategori(sequelize) {
     }
 }
 
-module.exports = { ensureAlurBerobatKategori };
+async function ensureStrukturUnit(sequelize) {
+    const [columns] = await sequelize.query('SHOW COLUMNS FROM struktur_organisasi');
+    const byName = new Map(columns.map((column) => [column.Field, column]));
+
+    if (!byName.has('tipe')) {
+        await sequelize.query(
+            "ALTER TABLE struktur_organisasi ADD COLUMN tipe VARCHAR(20) NOT NULL DEFAULT 'anggota'"
+        );
+    }
+    if (byName.has('jabatan') && byName.get('jabatan').Null === 'NO') {
+        await sequelize.query(
+            'ALTER TABLE struktur_organisasi MODIFY jabatan VARCHAR(150) NULL'
+        );
+    }
+}
+
+module.exports = { ensureAlurBerobatKategori, ensureStrukturUnit };

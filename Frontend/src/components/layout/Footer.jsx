@@ -1,9 +1,31 @@
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+import '@fortawesome/fontawesome-free/css/brands.min.css';
+import { getKontak } from '../../api/kontak';
 
-export default function Footer({ contact }) {
+export default function Footer({ contact: providedContact }) {
     const { pathname } = useLocation();
+    const [loadedContact, setLoadedContact] = useState(null);
+    const [contactError, setContactError] = useState('');
+    const hasProvidedContact = providedContact !== undefined;
+    const contact = hasProvidedContact ? providedContact : loadedContact;
     const resolveHref = (href) => href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
 
+    useEffect(() => {
+      if (hasProvidedContact) return undefined;
+      let active = true;
+      getKontak()
+        .then((data) => {
+          if (active) setLoadedContact(Array.isArray(data) ? data[0] || null : data || null);
+        })
+        .catch((error) => {
+          if (active) setContactError(error.message || 'Gagal memuat informasi kontak.');
+        });
+      return () => {
+        active = false;
+      };
+    }, [hasProvidedContact]);
 
     const MAP_EMBED_URL = 
         "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3964.9981358582254!2d106.81831207442792!3d-6.394240562539539!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69eb8f7f246089%3A0xa154f35cbb225f69!2sPSC%20119%20KOTA%20DEPOK!5e0!3m2!1sid!2sid!4v1794122426971!5m2!1sid!2sid";
@@ -17,26 +39,22 @@ export default function Footer({ contact }) {
           { label: "Tentang Kami", href: "/tentang" },
           { label: "Tim Medis & Kru", href: "/tentang/dokter-jadwal" },
           { label: "Layanan Ambulans", href: "/layanan" },
-          { label: "Mitra & Jejaring RS", href: "/layanan" },
-          { label: "Standar Pelayanan", href: "/panduan/alur-berobat" },
         ],
       },
       {
         title: "Tautan Cepat",
         items: [
           { label: "Berita Terkini", href: "#berita" },
-          { label: "Edukasi P3K & CPR", href: "/berita" },
           { label: "Tanya Jawab (FAQ)", href: "/panduan/faq" },
           { label: "Hubungi Kami", href: "#kontak" },
-          { label: "Alur Rujukan Pasien", href: "#layanan" },
         ],
       },
     ];
     
     const SOCIALS = [
-      { label: "Instagram", href: "https://instagram.com", color: "text-pink-400" },
-      { label: "Threads", href: "https://threads.net", color: "text-slate-300" },
-      { label: "YouTube", href: "https://youtube.com", color: "text-red-500" },
+      { label: "Instagram", href: "https://instagram.com", icon: "fa-instagram", color: "text-pink-400" },
+      { label: "TikTok", href: "https://tiktok.com", icon: "fa-tiktok", color: "text-slate-300" },
+      { label: "YouTube", href: "https://youtube.com", icon: "fa-youtube", color: "text-red-500" },
     ];
     
     const iconWrap =
@@ -98,9 +116,9 @@ export default function Footer({ contact }) {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-slate-400 transition duration-150 hover:translate-x-1 hover:text-white"
+                    className="group inline-flex items-center gap-2 text-slate-400 transition duration-150 hover:translate-x-1 hover:text-white"
                   >
-                    <span className={`h-2 w-2 shrink-0 rounded-full bg-current ${s.color}`} />
+                    <i aria-hidden="true" className={`fa-brands ${s.icon} w-5 text-center ${s.color}`} />
                     <span>{s.label}</span>
                   </a>
                 </li>
@@ -112,6 +130,9 @@ export default function Footer({ contact }) {
           <div className="space-y-4 lg:col-span-3">
             <h3 className={headingCls}>Kontak Kami</h3>
 
+            {contactError && (
+              <p role="alert" className="text-xs text-red-300">{contactError}</p>
+            )}
             <div className="space-y-3.5 pt-1">
               {/* Alamat */}
               <div className="group flex items-start gap-3">
@@ -137,7 +158,7 @@ export default function Footer({ contact }) {
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-xs font-medium text-slate-400">Surat Elektronik:</span>
+                  <span className="block text-xs font-medium text-slate-400">Email:</span>
                   {contact?.email ? (
                     <a
                       href={`mailto:${contact.email}`}
@@ -205,7 +226,7 @@ export default function Footer({ contact }) {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-300 sm:px-6 md:flex-row lg:px-8">
           <p className="text-center md:text-left">
             Copyright © 2026{" "}
-            <span className="font-semibold">Dinas Kesehatan Kota Depok</span>. Hak Cipta
+            <span className="font-semibold">Dikembangkan oleh Tim PKM TI UNPAM bekerja sama dengan Dinas Kesehatan Kota Depok</span>. Hak Cipta
             Dilindungi Undang-Undang.
           </p>
 

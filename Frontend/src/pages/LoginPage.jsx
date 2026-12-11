@@ -95,7 +95,7 @@ export default function LoginPage() {
         {/* Konten Bagian Tengah */}
         <div className="relative my-auto max-w-lg">
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight mb-3">
-            Sistem Informasi<br />Kegawatdaruratan Medis
+            Konten Manajemen Sistem<br />Kegawatdaruratan Medis
           </h1>
           <p className="text-red-200 text-sm leading-relaxed max-w-md">
             Satu pintu untuk memantau laporan darurat, mengelola klinik, layanan,
@@ -104,7 +104,7 @@ export default function LoginPage() {
 
           {/* Statistik */}
           <div className="mt-8 grid grid-cols-3 gap-3">
-            {[['24/7', 'Siaga Darurat'], ['119', 'Nomor Panggilan'], ['<10mnt', 'Respons Cepat']].map(([angka, label]) => (
+            {[['24/7', 'Siaga Darurat'], ['119', 'Nomor Panggilan'], ['<5mnt', 'Respons Cepat']].map(([angka, label]) => (
               <div key={label} className="rounded-md bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur">
                 <p className="text-xl font-extrabold">{angka}</p>
                 <p className="mt-0.5 text-[11px] text-red-200">{label}</p>

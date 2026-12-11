@@ -24,6 +24,7 @@ import {
 const initial = {
   nama: '',
   jabatan: '',
+  tipe: 'anggota',
   parent_id: '',
   urutan: 0,
   is_active: true,
@@ -102,7 +103,7 @@ export default function StrukturOrganisasi() {
     return rows.filter((r) => !blocked.has(r.id));
   }, [rows, items, editing]);
 
-  const openForm = (item) => {
+  const openForm = (item, tipe = 'anggota') => {
     setFormError('');
     setEditing(item || 'new');
     setForm(
@@ -110,13 +111,14 @@ export default function StrukturOrganisasi() {
         ? {
             nama: item.nama || '',
             jabatan: item.jabatan || '',
+            tipe: item.tipe || 'anggota',
             parent_id: item.parent_id ? String(item.parent_id) : '',
             urutan: item.urutan ?? 0,
             is_active: item.is_active,
             foto: null,
             fotoUrl: item.foto || '',
           }
-        : initial
+        : { ...initial, tipe }
     );
   };
 
@@ -125,22 +127,33 @@ export default function StrukturOrganisasi() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.nama.trim() || !form.jabatan.trim())
-      return setFormError('Nama dan jabatan wajib diisi.');
-    if (Number(form.urutan) < 0 || !Number.isInteger(Number(form.urutan)))
+    if (!form.nama.trim()) return setFormError('Nama wajib diisi.');
+    if (form.tipe !== 'unit' && !form.jabatan.trim())
+      return setFormError('Jabatan wajib diisi.');
+    if (
+      form.tipe !== 'unit' &&
+      (Number(form.urutan) < 0 || !Number.isInteger(Number(form.urutan)))
+    )
       return setFormError('Urutan harus bilangan bulat ≥ 0.');
 
-    const body = buildBody(
-      {
-        nama: form.nama,
-        jabatan: form.jabatan,
-        // null = tanpa atasan (JSON). Pada multipart, null tidak terkirim.
-        parent_id: form.parent_id ? Number(form.parent_id) : null,
-        urutan: Number(form.urutan || 0),
-        is_active: form.is_active,
-      },
-      form.foto
-    );
+    const body =
+      form.tipe === 'unit'
+        ? {
+            nama: form.nama,
+            tipe: 'unit',
+            parent_id: form.parent_id ? Number(form.parent_id) : null,
+          }
+        : buildBody(
+            {
+              nama: form.nama,
+              jabatan: form.jabatan,
+              tipe: 'anggota',
+              parent_id: form.parent_id ? Number(form.parent_id) : null,
+              urutan: Number(form.urutan || 0),
+              is_active: form.is_active,
+            },
+            form.foto
+          );
 
     try {
       setSaving(true);
@@ -148,7 +161,11 @@ export default function StrukturOrganisasi() {
       if (editing === 'new') await strukturApi.create(body);
       else await strukturApi.update(editing.id, body);
       setEditing(null);
-      flash('Struktur organisasi berhasil disimpan.');
+      flash(
+        form.tipe === 'unit'
+          ? 'Unit berhasil disimpan.'
+          : 'Struktur organisasi berhasil disimpan.'
+      );
       await load();
     } catch (err) {
       setFormError(err.message || 'Gagal menyimpan data.');
@@ -175,26 +192,42 @@ export default function StrukturOrganisasi() {
       <div className="min-h-screen min-w-0 bg-slate-50">
         <PageHeader
           title="Struktur Organisasi"
-          desc="Kelola susunan jabatan dan atasan langsung."
+          desc="Kelola unit dan anggota beserta susunan organisasinya."
         />
         <Notice message={msg} error={error} onCloseError={() => setError('')} />
 
         <Toolbar>
-          <p className="text-sm text-slate-500">{items.length} anggota</p>
-          <Button
-            type="button"
-            onClick={() => openForm()}
-            className="flex w-full items-center justify-center gap-2 sm:w-auto"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Anggota
-          </Button>
+          <p className="text-sm text-slate-500">
+            {items.filter((item) => item.tipe !== 'unit').length} anggota ·{' '}
+            {items.filter((item) => item.tipe === 'unit').length} unit
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              type="button"
+              onClick={() => openForm(null, 'unit')}
+              className="flex w-full items-center justify-center gap-2 sm:w-auto"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Unit
+            </Button>
+            <Button
+              type="button"
+              onClick={() => openForm()}
+              className="flex w-full items-center justify-center gap-2 sm:w-auto"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Anggota
+            </Button>
+          </div>
         </Toolbar>
 
         {loading ? (
           <LoadingBox />
         ) : rows.length === 0 ? (
-          <EmptyBox title="Belum ada struktur organisasi." hint="Tambahkan anggota pertama." />
+          <EmptyBox
+            title="Belum ada struktur organisasi."
+            hint="Tambahkan unit atau anggota pertama."
+          />
         ) : (
           <div className="divide-y divide-slate-100 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
             {rows.map((r) => (
@@ -205,10 +238,17 @@ export default function StrukturOrganisasi() {
               >
                 <div className="flex min-w-0 items-center gap-3">
                   {r.depth > 0 && <span className="text-slate-300">└</span>}
-                  <Thumb src={r.foto} alt={r.nama} className="h-12 w-12" />
+                  {r.tipe !== 'unit' && <Thumb src={r.foto} alt={r.nama} className="h-12 w-12" />}
                   <div className="min-w-0">
-                    <p className="break-words font-bold text-slate-900">{r.nama}</p>
-                    <p className="break-words text-xs text-slate-500">{r.jabatan}</p>
+                    <p className={`break-words font-bold ${r.tipe === 'unit' ? 'text-red-800' : 'text-slate-900'}`}>
+                      {r.tipe === 'unit' && (
+                        <span className="mr-2 text-[10px] uppercase tracking-wider text-red-500">Unit</span>
+                      )}
+                      {r.nama}
+                    </p>
+                    {r.tipe !== 'unit' && (
+                      <p className="break-words text-xs text-slate-500">{r.jabatan}</p>
+                    )}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
@@ -224,42 +264,53 @@ export default function StrukturOrganisasi() {
 
       {editing && (
         <FormModal
-          title={editing === 'new' ? 'Tambah Anggota' : 'Edit Anggota'}
+          title={
+            form.tipe === 'unit'
+              ? editing === 'new' ? 'Tambah Unit' : 'Edit Unit'
+              : editing === 'new' ? 'Tambah Anggota' : 'Edit Anggota'
+          }
           onClose={() => setEditing(null)}
           onSubmit={submit}
           saving={saving}
           error={formError}
           onCloseError={() => setFormError('')}
         >
-          <Field label="Nama" required>
+          <Field label={form.tipe === 'unit' ? 'Nama Unit' : 'Nama'} required>
             <input value={form.nama} onChange={onChange('nama')} className={inputCls} />
           </Field>
-          <Field label="Jabatan" required>
-            <input value={form.jabatan} onChange={onChange('jabatan')} className={inputCls} />
-          </Field>
-          <Field label="Atasan" hint="(opsional)">
+          <Field
+            label={form.tipe === 'unit' ? 'Atasan' : 'Atasan / Unit'}
+            hint="(opsional)"
+          >
             <select value={form.parent_id} onChange={onChange('parent_id')} className={inputCls}>
               <option value="">Tanpa atasan (puncak)</option>
               {parentOptions.map((o) => (
                 <option key={o.id} value={o.id}>
                   {'— '.repeat(o.depth)}
-                  {o.nama} ({o.jabatan})
+                  {o.nama} ({o.tipe === 'unit' ? 'Unit' : o.jabatan})
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Urutan" hint="(angka kecil tampil lebih dulu)">
-            <input
-              type="number"
-              min={0}
-              step={1}
-              value={form.urutan}
-              onChange={onChange('urutan')}
-              className={inputCls}
-            />
-          </Field>
-          <PhotoInput file={form.foto} url={form.fotoUrl} onChange={set('foto')} label="Foto" />
-          <Toggle label="Aktif" checked={form.is_active} onChange={set('is_active')} />
+          {form.tipe !== 'unit' && (
+            <>
+              <Field label="Jabatan" required>
+                <input value={form.jabatan} onChange={onChange('jabatan')} className={inputCls} />
+              </Field>
+              <Field label="Urutan" hint="(angka kecil tampil lebih dulu)">
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={form.urutan}
+                  onChange={onChange('urutan')}
+                  className={inputCls}
+                />
+              </Field>
+              <PhotoInput file={form.foto} url={form.fotoUrl} onChange={set('foto')} label="Foto" />
+              <Toggle label="Aktif" checked={form.is_active} onChange={set('is_active')} />
+            </>
+          )}
         </FormModal>
       )}
 
@@ -267,7 +318,7 @@ export default function StrukturOrganisasi() {
         isOpen={Boolean(pendingDelete)}
         onCancel={() => setPendingDelete(null)}
         onConfirm={remove}
-        message={`"${pendingDelete?.nama || ''}" akan dihapus. Anggota yang masih memiliki bawahan tidak dapat dihapus.`}
+        message={`"${pendingDelete?.nama || ''}" akan dihapus. Data yang masih memiliki bawahan tidak dapat dihapus.`}
       />
     </DashboardLayout>
   );

@@ -16,7 +16,7 @@ const galeriPscRoutes = require('./routes/galeriPscRoutes');
 const ulasanRoutes = require('./routes/ulasanRoutes');
 const Ulasan = require('./models/Ulasan');
 const ActivityLog = require('./models/ActivityLog');
-const { ensureAlurBerobatKategori } = require('./utils/clinicMigrations');
+const { ensureAlurBerobatKategori, ensureStrukturUnit } = require('./utils/clinicMigrations');
 const { dropRemovedHeroColumns } = require('./utils/heroMigrations');
 const { ensureHomepageIntroSchema } = require('./utils/homepageIntroMigrations');
 const path = require('path');
@@ -163,6 +163,7 @@ async function startServer() {
         }
         await sequelize.query(`UPDATE ${table} SET klinik_id = 1 WHERE klinik_id IS NULL`);
     }
+    await ensureStrukturUnit(sequelize);
     await ensureAlurBerobatKategori(sequelize);
     await ensureHomepageIntroSchema(sequelize);
     await dropRemovedHeroColumns(sequelize);
