@@ -9,6 +9,7 @@ module.exports = sequelize.define('Ulasan', {
   teks: { type: DataTypes.TEXT, allowNull: false },
   tag: { type: DataTypes.STRING(150), allowNull: true },
   jumlah_apresiasi: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  apresiasi_pengunjung: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   balasan: { type: DataTypes.TEXT, allowNull: true },
   warna_biru: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   status: { type: DataTypes.ENUM('draft', 'terbit', 'arsip'), allowNull: false, defaultValue: 'draft' },

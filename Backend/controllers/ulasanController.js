@@ -1,4 +1,6 @@
 const Ulasan = require('../models/Ulasan');
+const { sanitizeText } = require('../utils/inputSanitizer');
+const { handleError } = require('../utils/api');
 
 const validStatus = ['draft', 'terbit', 'arsip'];
 const integer = (value, fallback = 0) => {
@@ -35,12 +37,25 @@ exports.listPublic = async (req, res) => {
       location: item.lokasi,
       rating: item.rating === 5 ? 'Sangat Membantu' : `${item.rating} dari 5`,
       message: item.teks,
-      appreciation: `${item.jumlah_apresiasi} apresiasi`,
+      appreciation: `${item.jumlah_apresiasi + item.apresiasi_pengunjung} apresiasi`,
+      jumlahApresiasi: item.jumlah_apresiasi + item.apresiasi_pengunjung,
       tag: item.tag,
       blue: item.warna_biru,
       balasan: item.balasan,
     };
   }));
+};
+
+// Tambah apresiasi (♥) dari pengunjung landing page.
+// Dibatasi 1x per ulasan per browser via localStorage — tanpa login.
+exports.apresiasi = async (req, res) => {
+  const row = await Ulasan.findByPk(req.params.id);
+  if (!row || row.status !== 'terbit') {
+    return res.status(404).json({ message: 'Ulasan tidak ditemukan.' });
+  }
+  await row.increment('apresiasi_pengunjung', { by: 1 });
+  const total = row.jumlah_apresiasi + row.apresiasi_pengunjung + 1;
+  res.json({ message: 'Terima kasih atas apresiasinya.', jumlahApresiasi: total });
 };
 
 exports.listAdmin = async (req, res) => {
@@ -56,18 +71,52 @@ exports.create = async (req, res) => {
   const rating = integer(body.rating, 5);
   if (rating < 1 || rating > 5) return res.status(400).json({ message: 'Rating harus antara 1 sampai 5.' });
   const row = await Ulasan.create({
-    nama_lengkap: body.nama_lengkap.trim(),
-    lokasi: body.lokasi?.trim() || null,
+    nama_lengkap: sanitizeText(body.nama_lengkap),
+    lokasi: sanitizeText(body.lokasi) || null,
     rating,
-    teks: body.teks.trim(),
-    tag: body.tag?.trim() || null,
+    teks: sanitizeText(body.teks),
+    tag: sanitizeText(body.tag) || null,
     jumlah_apresiasi: Math.max(0, integer(body.jumlah_apresiasi, 0)),
-    balasan: body.balasan?.trim() || null,
+    balasan: sanitizeText(body.balasan) || null,
     warna_biru: body.warna_biru === true || body.warna_biru === 'true',
     status: validStatus.includes(body.status) ? body.status : 'draft',
     urutan: Math.max(0, integer(body.urutan, 0)),
   });
   res.status(201).json(row);
+};
+
+// Ulasan yang dikirim pengunjung dari landing page.
+// Selalu disimpan dengan status 'draft' agar dimoderasi admin terlebih dahulu.
+exports.createPublic = async (req, res) => {
+  const body = req.body || {};
+  if (!body.nama_lengkap?.trim() || !body.teks?.trim()) {
+    return res.status(400).json({ message: 'Nama lengkap dan teks ulasan wajib diisi.' });
+  }
+  if (String(body.nama_lengkap).length > 150 || String(body.teks).length > 2000) {
+    return res.status(400).json({ message: 'Ulasan terlalu panjang (maks. 2000 karakter).' });
+  }
+  const rating = integer(body.rating, 5);
+  if (rating < 1 || rating > 5) return res.status(400).json({ message: 'Rating harus antara 1 sampai 5.' });
+  try {
+    const row = await Ulasan.create({
+      nama_lengkap: sanitizeText(body.nama_lengkap),
+      lokasi: sanitizeText(body.lokasi) || null,
+      rating,
+      teks: sanitizeText(body.teks),
+      tag: null,
+      jumlah_apresiasi: 0,
+      balasan: null,
+      warna_biru: false,
+      status: 'draft',
+      urutan: 999,
+    });
+    return res.status(201).json({
+      message: 'Terima kasih! Ulasan Anda telah kami terima dan akan tampil setelah diverifikasi tim PSC 119.',
+      id: row.id,
+    });
+  } catch (error) {
+    return handleError(res, error);
+  }
 };
 
 exports.update = async (req, res) => {
@@ -82,7 +131,7 @@ exports.update = async (req, res) => {
   }
   const updates = {};
   for (const field of ['nama_lengkap', 'lokasi', 'teks', 'tag', 'balasan']) {
-    if (body[field] !== undefined) updates[field] = body[field]?.trim() || null;
+    if (body[field] !== undefined) updates[field] = sanitizeText(body[field]) || null;
   }
   if (body.rating !== undefined) {
     const rating = integer(body.rating);

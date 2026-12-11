@@ -23,6 +23,9 @@ export const Button = ({
 
     danger:
       "w-full sm:w-auto bg-red-600 text-white hover:bg-red-700 px-4 py-2.5 text-sm",
+
+    primary:
+      "w-full sm:w-auto bg-emerald-600 text-white hover:bg-emerald-700 px-4 py-2.5 text-sm",
   };
 
   return (

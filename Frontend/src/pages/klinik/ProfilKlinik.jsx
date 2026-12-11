@@ -4,6 +4,7 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import { Button } from '../../components/Button';
 import { getProfil, updateProfil, buildBody } from '../../api/klinik';
 import { getLayananAdmin } from '../../api/layanan';
+import { sanitizeForm } from '../../utils/validation';
 import {
   Field,
   LoadingBox,
@@ -70,7 +71,12 @@ export default function ProfilKlinik() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.nama.trim()) return setError('Nama klinik wajib diisi.');
+    // Sanitasi seluruh field teks profil + alert peringatan bila ada konten HTML/script
+    const clean = sanitizeForm(form, {
+      nama: 'Nama Klinik', deskripsi: 'Deskripsi', melayani: 'Melayani', alamat: 'Alamat',
+      maps_embed: 'Maps Embed', akreditasi: 'Akreditasi',
+    });
+    if (!clean.nama.trim()) return setError('Nama klinik wajib diisi.');
 
     setSaving(true);
     setError('');
@@ -83,7 +89,7 @@ export default function ProfilKlinik() {
         .map((name) => name.trim())
         .filter(Boolean);
       const data = {
-        ...Object.fromEntries(FIELDS.map((field) => [field, form[field]])),
+        ...Object.fromEntries(FIELDS.map((field) => [field, clean[field]])),
         melayani: [...selectedNames, ...additionalNames].join(', '),
       };
       const saved = await updateProfil(buildBody(data, form.foto));

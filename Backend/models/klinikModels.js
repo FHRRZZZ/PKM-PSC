@@ -183,6 +183,21 @@ const JadwalPraktik = sequelize.define('JadwalPraktik', {
         type: DataTypes.STRING(100),
         allowNull: true
     },
+    kuota_pasien: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        comment: 'Kuota pasien per sesi jadwal'
+    },
+    status_libur: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        comment: 'Flag libur/cuti dokter pada jadwal ini'
+    },
+    catatan: {
+        type: DataTypes.STRING(255),
+        allowNull: true
+    },
     is_active: {
         type: DataTypes.BOOLEAN,
         allowNull: false,

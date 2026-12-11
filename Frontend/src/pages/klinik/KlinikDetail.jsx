@@ -241,6 +241,7 @@ function JadwalPraktik({ dokter, jadwal, now }) {
   const hari = namaHariIni(now);
 
   const peta = useMemo(() => new Map(dokter.map((d) => [d.id, d])), [dokter]);
+  // Jadwal bertanda libur tetap ditampilkan agar pasien tahu, dengan badge "Dokter libur".
 
   const perHari = useMemo(() => {
     const hasil = Object.fromEntries(URUTAN_HARI.map((h) => [h, []]));
@@ -300,10 +301,16 @@ function JadwalPraktik({ dokter, jadwal, now }) {
                       {j.spesialisasi && <p className="break-words text-sm text-slate-500">{j.spesialisasi}</p>}
                     </div>
                     <div className="text-right">
-                      <p className="font-medium text-slate-700">
-                        {formatJam(j.jam_mulai)} – {formatJam(j.jam_selesai)}
-                      </p>
+                      {j.status_libur ? (
+                        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700">Dokter libur</span>
+                      ) : (
+                        <p className="font-medium text-slate-700">
+                          {formatJam(j.jam_mulai)} – {formatJam(j.jam_selesai)}
+                          {j.kuota_pasien ? ` · Kuota ${j.kuota_pasien} pasien` : ''}
+                        </p>
+                      )}
                       {j.ruang && <p className="text-xs text-slate-500">{j.ruang}</p>}
+                      {j.catatan && <p className="text-xs text-slate-500">{j.catatan}</p>}
                     </div>
                   </li>
                 ))}

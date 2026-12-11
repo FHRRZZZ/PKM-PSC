@@ -17,15 +17,35 @@ const storage = multer.diskStorage({
     }
 });
 
+// Filter file: hanya JPG/JPEG yang diterima (keputusan revisi web).
+const IMAGE_MIME = ['image/jpeg', 'image/jpg'];
+const IMAGE_EXT = ['.jpg', '.jpeg'];
+
+function imageFileFilter(_req, file, callback) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (IMAGE_MIME.includes(file.mimetype) && IMAGE_EXT.includes(ext)) {
+        return callback(null, true);
+    }
+    return callback(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'foto'));
+}
+
 const imageUpload = multer({
     storage,
     limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: imageFileFilter
+});
+
+// Upload file Excel tarif (xlsx/xls/csv)
+const excelUpload = multer({
+    storage,
+    limits: { fileSize: 2 * 1024 * 1024 },
     fileFilter: (_req, file, callback) => {
-        if (['image/jpeg', 'image/png'].includes(file.mimetype)) {
+        const ext = path.extname(file.originalname).toLowerCase();
+        if (['.xlsx', '.xls', '.csv'].includes(ext)) {
             return callback(null, true);
         }
-        return callback(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'foto'));
+        return callback(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'file'));
     }
 });
 
-module.exports = { imageUpload, uploadDir };
+module.exports = { imageUpload, excelUpload, uploadDir, IMAGE_MIME, IMAGE_EXT };

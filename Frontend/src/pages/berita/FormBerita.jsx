@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import MessageError from '../../components/MessageError';
 import { Calendar, Upload } from '../../components/Icons';
+import { validateImageFile } from '../../utils/validation';
 import {
   createBerita,
   createKategoriBerita,
@@ -331,7 +332,7 @@ export default function FormBerita() {
                       <>
                         <Upload className="h-9 w-9 text-red-700 sm:h-10 sm:w-10" />
                         <p className="mt-3 text-sm font-semibold text-slate-700">
-                          Pilih foto JPG/PNG
+                          Pilih foto JPG/JPEG
                         </p>
                         <p className="mt-1 text-xs text-slate-400">
                           Unggah gambar untuk berita.
@@ -341,13 +342,15 @@ export default function FormBerita() {
 
                     <input
                       type="file"
-                      accept="image/jpeg,image/png"
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          foto: event.target.files?.[0] || null,
-                        }))
-                      }
+                      accept="image/jpeg,image/jpg,.jpg,.jpeg"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0] || null;
+                        if (file && !validateImageFile(file).ok) {
+                          event.target.value = '';
+                          return;
+                        }
+                        setForm((current) => ({ ...current, foto: file }));
+                      }}
                       className="mt-4 w-full max-w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
                     />
                   </div>

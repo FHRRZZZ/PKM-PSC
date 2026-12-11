@@ -5,7 +5,8 @@ import { getHeroSlides } from "../api/hero";
 import { getKontak } from "../api/kontak";
 import { getLayananPublik } from "../api/layanan";
 import { getGaleriPSC } from "../api/galeriPsc";
-import { getUlasan } from "../api/ulasan";
+import { getUlasan, kirimUlasanPublik, apresiasiUlasan } from "../api/ulasan";
+import { hasRiskyContent } from "../utils/validation";
 import { getHomepageIntros } from "../api/homepageIntro";
 import { alurApi, dokterApi, getProfil } from "../api/klinik";
 import { groupAlurBerobat, toArray } from "../pages/klinik/KlinikUtils";
@@ -1301,6 +1302,8 @@ export default function DashboardPage() {
             tolak ukur integritas kami.
           </p>
 
+          <FormUlasanPublik />
+
           <div className="space-y-12 px-3 sm:px-8">
             {reviews.map((review) => (
               <div
@@ -1337,19 +1340,19 @@ export default function DashboardPage() {
                       {review.message}
                     </q>
 
-                    <div
-                      className={`text-[10px] font-bold ${
-                        review.blue ? "text-blue-600" : "text-red-700"
-                      }`}
-                    >
-                      ♥ {review.appreciation}
-                      <span className="ml-3 font-normal text-gray-500">
-                        {review.tag}
-                      </span>
-                    </div>
-                  </article>
-                </Reveal>
-
+                  <div
+                    className={`text-[10px] font-bold ${
+                      review.blue ? "text-blue-600" : "text-red-700"
+                    }`}
+                  >
+                    <ApresiasiButton review={review} />
+                    <span className="ml-3 font-normal text-gray-500">
+                      {review.tag}
+                    </span>
+                  </div>
+              </article>
+            </Reveal>
+                
                 {/* Balasan dispatcher: kanan */}
                 {review.balasan && (
                   <Reveal
@@ -1456,5 +1459,229 @@ export default function DashboardPage() {
       {/* FOOTER */}
       <Footer contact={contact} />
     </main>
+  );
+}
+
+// ==================== FORM ULASAN PUBLIK (REVISI SOSIALISASI) ====================
+// Pengunjung dapat menulis ulasan langsung dari landing page.
+// Ulasan masuk sebagai DRAFT dan tampil setelah disetujui admin (moderasi).
+const ulasanAwal = { nama_lengkap: '', lokasi: '', rating: '5', teks: '' };
+
+// ==================== TOMBOL APRESIASI (♥) INTERAKTIF ====================
+// 1 klik = 1 apresiasi per browser per ulasan (disimpan di localStorage),
+// lalu dikirim ke server via POST /api/ulasan/:id/apresiasi.
+const APRESIASI_KEY = 'ulasan_apresiasi';
+
+const getApresiasiLokal = () => {
+  try { return JSON.parse(localStorage.getItem(APRESIASI_KEY)) || {}; }
+  catch { return {}; }
+};
+
+function ApresiasiButton({ review }) {
+  const [jumlah, setJumlah] = useState(review.jumlahApresiasi ?? 0);
+  const [sudah, setSudah] = useState(() => Boolean(getApresiasiLokal()[review.id]));
+  const [animasi, setAnimasi] = useState(false);
+  const [pop, setPop] = useState(false);
+
+  const klik = async () => {
+    if (sudah) return;
+    // Optimistic: angka naik + animasi hati sebelum respons server
+    setSudah(true);
+    setJumlah((n) => n + 1);
+    setAnimasi(true);
+    window.setTimeout(() => setAnimasi(false), 600);
+    setPop(true);
+    window.setTimeout(() => setPop(false), 900);
+    try {
+      const lokal = getApresiasiLokal();
+      lokal[review.id] = true;
+      localStorage.setItem(APRESIASI_KEY, JSON.stringify(lokal));
+      const hasil = await apresiasiUlasan(review.id);
+      if (typeof hasil?.jumlahApresiasi === 'number') setJumlah(hasil.jumlahApresiasi);
+    } catch {
+      // Gagal: kembalikan seperti semula
+      setSudah(false);
+      setJumlah((n) => Math.max(0, n - 1));
+      const lokal = getApresiasiLokal();
+      delete lokal[review.id];
+      localStorage.setItem(APRESIASI_KEY, JSON.stringify(lokal));
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={klik}
+      disabled={sudah}
+      aria-label={sudah ? 'Anda sudah memberi apresiasi' : 'Beri apresiasi'}
+      className={`group relative inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors ${
+        sudah ? 'cursor-default' : 'cursor-pointer hover:bg-red-50'
+      }`}
+    >
+      <span
+        className={`text-base leading-none transition-all duration-300 ${
+          animasi ? 'scale-150' : 'scale-100'
+        } ${sudah ? 'text-red-600' : 'text-red-500 group-hover:text-red-600'}`}
+        style={{ display: 'inline-block' }}
+      >
+        {sudah ? '♥' : '♡'}
+      </span>
+      <span className={sudah ? 'text-red-600' : ''}>{jumlah} apresiasi</span>
+      {pop && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 animate-bounce text-sm text-red-500"
+        >
+          ♥
+        </span>
+      )}
+    </button>
+  );
+}
+
+function FormUlasanPublik() {
+  const [form, setForm] = useState(ulasanAwal);
+  const [sending, setSending] = useState(false);
+  const [pesan, setPesan] = useState(null); // { ok, text }
+
+  const change = (f) => (e) => setForm((c) => ({ ...c, [f]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!form.nama_lengkap.trim() || !form.teks.trim()) {
+      window.alert('Peringatan: Nama dan isi ulasan wajib diisi.');
+      return;
+    }
+    if (hasRiskyContent(form.nama_lengkap) || hasRiskyContent(form.teks) || hasRiskyContent(form.lokasi)) {
+      window.alert('Peringatan: input Anda mengandung kode HTML/script yang tidak diizinkan dan telah dibersihkan otomatis.');
+    }
+    if (form.teks.length > 2000) {
+      window.alert('Peringatan: ulasan maksimal 2000 karakter.');
+      return;
+    }
+    try {
+      setSending(true);
+      const hasil = await kirimUlasanPublik({
+        nama_lengkap: form.nama_lengkap,
+        lokasi: form.lokasi,
+        rating: Number(form.rating),
+        teks: form.teks,
+      });
+      setPesan({ ok: true, text: hasil.message || 'Ulasan terkirim, menunggu verifikasi admin.' });
+      setForm(ulasanAwal);
+    } catch (err) {
+      window.alert(`Peringatan: ${err.message || 'Gagal mengirim ulasan.'}`);
+      setPesan({ ok: false, text: err.message || 'Gagal mengirim ulasan.' });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const inputCls =
+    'w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10';
+  const labelCls = 'block text-xs font-bold uppercase tracking-wide text-gray-600';
+  const ratingNumber = Number(form.rating);
+
+  return (
+    <form
+      onSubmit={submit}
+      className="relative mx-auto mb-14 max-w-3xl rounded-lg border border-gray-200 bg-white p-6 text-left shadow-sm sm:p-8"
+    >
+
+      <div className="relative">
+        <h3 className="text-xl font-bold text-gray-900 sm:text-2xl">Tulis Ulasan Anda</h3>
+        <p className="mt-1 text-sm leading-6 text-gray-500">
+          Bagikan pengalaman Anda menggunakan layanan <b className="text-gray-700">PSC 119</b>.
+          Nama Anda akan dijaga kerahasiaannya dan ulasan tampil setelah diverifikasi tim kami.
+        </p>
+      </div>
+
+      {pesan && (
+        <div
+          className={`relative mt-5 rounded-lg border-l-4 p-4 text-sm ${
+            pesan.ok ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-red-600 bg-red-50 text-red-800'
+          }`}
+          role="status"
+        >
+          <span className="leading-6">{pesan.text}</span>
+        </div>
+      )}
+
+      {/* Rating bintang interaktif */}
+      <fieldset className="relative mt-6">
+        <legend className="sr-only">Rating</legend>
+        <span className={labelCls}>Beri Rating</span>
+        <div className="mt-2 flex items-center gap-1">
+          {[1, 2, 3, 4, 5].map((bintang) => (
+            <button
+              key={bintang}
+              type="button"
+              onClick={() => setForm((c) => ({ ...c, rating: String(bintang) }))}
+              aria-label={`Beri rating ${bintang} dari 5`}
+              aria-pressed={ratingNumber >= bintang}
+              className={`text-3xl leading-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 ${
+                ratingNumber >= bintang ? 'text-amber-400' : 'text-gray-300'
+              }`}
+            >
+              ★
+            </button>
+          ))}
+          <span className="ml-2 text-sm font-semibold text-gray-600">{ratingNumber} / 5</span>
+        </div>
+      </fieldset>
+
+      <div className="relative mt-5 grid gap-5 sm:grid-cols-2">
+        <label className="block">
+          <span className={labelCls}>Nama Lengkap <span className="text-red-600">*</span></span>
+          <input
+            value={form.nama_lengkap}
+            onChange={change('nama_lengkap')}
+            required
+            maxLength={150}
+            className={`mt-1.5 ${inputCls}`}
+            placeholder="Nama Anda (dijaga kerahasiaannya)"
+          />
+        </label>
+        <label className="block">
+          <span className={labelCls}>Lokasi / Kelurahan</span>
+          <input
+            value={form.lokasi}
+            onChange={change('lokasi')}
+            maxLength={100}
+            className={`mt-1.5 ${inputCls}`}
+            placeholder="Mis. Pancoran Mas"
+          />
+        </label>
+      </div>
+
+      <label className="relative mt-5 block">
+        <span className={labelCls}>Isi Ulasan <span className="text-red-600">*</span></span>
+        <textarea
+          value={form.teks}
+          onChange={change('teks')}
+          required
+          rows={5}
+          maxLength={2000}
+          className={`mt-1.5 ${inputCls} resize-y`}
+          placeholder="Ceritakan pengalaman Anda dengan layanan PSC 119..."
+        />
+        <span className={`mt-1.5 block text-right text-xs font-medium ${form.teks.length > 1800 ? 'text-red-600' : 'text-gray-400'}`}>
+          {form.teks.length}/2000 karakter
+        </span>
+      </label>
+
+      <div className="relative mt-6 flex flex-col items-stretch justify-between gap-4 border-t border-gray-100 pt-5 sm:flex-row sm:items-center">
+        <p className="text-xs leading-5 text-gray-400">
+          Ulasan akan ditinjau oleh tim PSC 119 sebelum ditampilkan.
+        </p>
+        <button
+          type="submit"
+          disabled={sending}
+          className="shrink-0 rounded-md bg-red-700 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {sending ? 'Mengirim...' : 'Kirim Ulasan'}
+        </button>
+      </div>
+    </form>
   );
 }

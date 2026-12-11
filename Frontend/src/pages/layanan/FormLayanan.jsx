@@ -6,6 +6,7 @@ import FormField from "../../components/FormField";
 import MessageError from "../../components/MessageError";
 import ToggleSwitch from "../../components/ToggleSwitch";
 import { Upload } from "../../components/Icons";
+import { validateImageFile, sanitizeForm } from "../../utils/validation";
 import {
   createLayanan,
   getLayananAdminById,
@@ -80,12 +81,19 @@ export default function FormLayanan() {
     setError("");
 
     const tarif = form.tarif === "" ? null : Number(form.tarif);
+    // Sanitasi input teks + alert peringatan bila ada konten HTML/script
+    const clean = sanitizeForm({ nama: form.nama, deskripsi: form.deskripsi });
+    if (!clean.nama || !clean.deskripsi) {
+      setError("Nama layanan dan deskripsi wajib diisi.");
+      setSaving(false);
+      return;
+    }
 
     const body = form.foto
       ? new FormData()
       : {
-          nama: form.nama,
-          deskripsi: form.deskripsi,
+          nama: clean.nama,
+          deskripsi: clean.deskripsi,
           jenis,
           tarif,
           tarif_is_active: form.tarif_is_active,
@@ -94,8 +102,8 @@ export default function FormLayanan() {
         };
 
     if (form.foto) {
-      body.append("nama", form.nama);
-      body.append("deskripsi", form.deskripsi);
+      body.append("nama", clean.nama);
+      body.append("deskripsi", clean.deskripsi);
       body.append("jenis", jenis);
       if (form.tarif !== "") body.append("tarif", String(form.tarif));
       body.append("tarif_is_active", String(form.tarif_is_active));
@@ -234,7 +242,7 @@ export default function FormLayanan() {
                       <>
                         <Upload className="h-9 w-9 text-red-700 sm:h-10 sm:w-10" />
                         <p className="mt-3 text-sm font-semibold text-slate-700">
-                          Pilih foto JPG/PNG
+                          Pilih foto JPG/JPEG
                         </p>
                         <p className="mt-1 text-xs text-slate-400">
                           Unggah foto untuk layanan ini.
@@ -244,13 +252,15 @@ export default function FormLayanan() {
 
                     <input
                       type="file"
-                      accept="image/jpeg,image/png"
-                      onChange={(event) =>
-                        handleChange(
-                          "foto",
-                          event.target.files?.[0] || null
-                        )
-                      }
+                      accept="image/jpeg,image/jpg,.jpg,.jpeg"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0] || null;
+                        if (file && !validateImageFile(file).ok) {
+                          event.target.value = "";
+                          return;
+                        }
+                        handleChange("foto", file);
+                      }}
                       className="mt-4 w-full max-w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
                     />
                   </div>

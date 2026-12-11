@@ -6,6 +6,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import MessageError from '../../components/MessageError';
 import { Button } from '../../components/Button';
 import { getKontak } from '../../api/kontak';
+import { validateImageFile } from '../../utils/validation';
 import {
   createHomepageIntro,
   deleteHomepageIntro,
@@ -357,8 +358,15 @@ export default function IntroPage() {
               </div>
               <input
                 type="file"
-                accept="image/jpeg,image/png"
-                onChange={(event) => setImageFile(event.target.files?.[0] || null)}
+                accept="image/jpeg,image/jpg,.jpg,.jpeg"
+                onChange={(event) => {
+                  const file = event.target.files?.[0] || null;
+                  if (file && !validateImageFile(file).ok) {
+                    event.target.value = '';
+                    return;
+                  }
+                  setImageFile(file);
+                }}
                 className="mt-3 block w-full text-xs font-normal text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-semibold file:text-red-700"
               />
             </label>

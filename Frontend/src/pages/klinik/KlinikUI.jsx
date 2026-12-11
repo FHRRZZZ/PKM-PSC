@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import MessageError from '../../components/MessageError';
 import { Image, Upload } from '../../components/Icons';
+import { validateImageFile } from '../../utils/validation';
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -196,13 +197,21 @@ export function PhotoInput({ file, url, onChange, label = 'Foto', required }) {
         ) : (
           <>
             <Upload className="h-9 w-9 text-red-700" />
-            <p className="mt-2 text-sm font-semibold text-slate-700">Pilih foto JPG/PNG</p>
+            <p className="mt-2 text-sm font-semibold text-slate-700">Pilih foto JPG/JPEG</p>
           </>
         )}
+        <p className="mt-1 text-xs font-normal text-slate-400">Format foto harus JPG/JPEG (maks. 5 MB)</p>
         <input
           type="file"
-          accept="image/jpeg,image/png"
-          onChange={(e) => onChange(e.target.files?.[0] || null)}
+          accept="image/jpeg,image/jpg,.jpg,.jpeg"
+          onChange={(e) => {
+            const file = e.target.files?.[0] || null;
+            if (file && !validateImageFile(file).ok) {
+              e.target.value = '';
+              return;
+            }
+            onChange(file);
+          }}
           className="mt-4 w-full max-w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
         />
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { Button } from "../../components/Button";
 import MessageError from "../../components/MessageError";
+import { validateImageFile } from "../../utils/validation";
 import {
   createGaleriPSC,
   deleteGaleriPSC,
@@ -108,10 +109,15 @@ export default function GaleriPSCPage() {
           <input
             required={!editing}
             type="file"
-            accept="image/jpeg,image/png"
-            onChange={(e) =>
-              setForm({ ...form, foto: e.target.files?.[0] || null })
-            }
+            accept="image/jpeg,image/jpg,.jpg,.jpeg"
+            onChange={(e) => {
+              const file = e.target.files?.[0] || null;
+              if (file && !validateImageFile(file).ok) {
+                e.target.value = '';
+                return;
+              }
+              setForm({ ...form, foto: file });
+            }}
             className="rounded-md border p-3 text-sm"
           />
           <div className="flex gap-2 md:col-span-2">

@@ -393,24 +393,45 @@ exports.createJadwal = async (req, res) => {
     if (!dokter) {
       return res.status(404).json({ message: "Dokter not found" });
     }
-    if (typeof body.hari !== "string" || !body.hari.trim()) {
-      return res.status(400).json({ message: "hari is required" });
+    // Dukung multi-hari dalam satu jadwal (fleksibel):
+    // - body.hari bisa "Senin" atau array ["Senin","Selasa","Rabu"]
+    // - body.hari_list juga diterima
+    const hariList = Array.isArray(body.hari_list)
+      ? body.hari_list
+      : Array.isArray(body.hari)
+        ? body.hari
+        : [body.hari];
+    const hariValid = hariList
+      .filter((h) => typeof h === 'string' && h.trim())
+      .map((h) => h.trim())
+      .filter((h, i, arr) => arr.indexOf(h) === i);
+    if (hariValid.length === 0) {
+      return res.status(400).json({ message: 'pilih minimal satu hari untuk jadwal praktik' });
     }
     if (!validTime(body.jam_mulai) || !validTime(body.jam_selesai)) {
       return res
         .status(400)
         .json({ message: "jam_mulai and jam_selesai are required (HH:MM)" });
     }
-    const jadwal = await JadwalPraktik.create({
-      dokter_id: dokterId,
-      hari: body.hari.trim(),
-      jam_mulai: body.jam_mulai,
-      jam_selesai: body.jam_selesai,
-      ruang: body.ruang || null,
-      is_active: toBool(body.is_active, true),
-      klinik_id: clinicId(),
-    });
-    return res.status(201).json(jadwal);
+    const created = [];
+    for (const hari of hariValid) {
+      const jadwal = await JadwalPraktik.create({
+        dokter_id: dokterId,
+        hari,
+        jam_mulai: body.jam_mulai,
+        jam_selesai: body.jam_selesai,
+        ruang: body.ruang || null,
+        kuota_pasien: body.kuota_pasien === undefined || body.kuota_pasien === ''
+          ? null
+          : Number(body.kuota_pasien),
+        status_libur: body.status_libur === true || body.status_libur === 'true',
+        catatan: body.catatan || null,
+        is_active: toBool(body.is_active, true),
+        klinik_id: clinicId(),
+      });
+      created.push(jadwal);
+    }
+    return res.status(201).json(created.length === 1 ? created[0] : created);
   } catch (error) {
     return handleError(res, error);
   }
@@ -469,6 +490,25 @@ exports.updateJadwal = async (req, res) => {
         return res.status(400).json({ message: "is_active must be a boolean" });
       }
       updates.is_active = toBool(body.is_active, jadwal.is_active);
+    }
+    if (body.kuota_pasien !== undefined) {
+      const kuota = Number(body.kuota_pasien);
+      if (body.kuota_pasien !== null && body.kuota_pasien !== '' && (!Number.isSafeInteger(kuota) || kuota < 0)) {
+        return res.status(400).json({ message: 'kuota_pasien harus bilangan bulat >= 0' });
+      }
+      updates.kuota_pasien = body.kuota_pasien === null || body.kuota_pasien === '' ? null : kuota;
+    }
+    if (body.status_libur !== undefined) {
+      if (typeof body.status_libur !== 'boolean' && body.status_libur !== 'true' && body.status_libur !== 'false') {
+        return res.status(400).json({ message: 'status_libur must be a boolean' });
+      }
+      updates.status_libur = body.status_libur === true || body.status_libur === 'true';
+    }
+    if (body.catatan !== undefined) {
+      if (body.catatan !== null && typeof body.catatan !== 'string') {
+        return res.status(400).json({ message: 'catatan must be a string or null' });
+      }
+      updates.catatan = body.catatan || null;
     }
 
     await jadwal.update(updates);

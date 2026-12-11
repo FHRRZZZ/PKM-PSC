@@ -18,6 +18,7 @@ const menus = [
       { name: 'Dokter & Jadwal Praktik', href: '/admin/klinik/dokter', end: true },
       { name: 'Alur Berobat', href: '/admin/klinik/informasi-pasien', end: true },
       { name: 'Layanan Praktik', href: '/admin/klinik', end: true },
+      { name: 'Rincian Tarif', href: '/admin/tarif', end: true },
       { name: 'Struktur Organisasi', href: '/admin/klinik/struktur-organisasi', end:true},
     ],
   },
