@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { Plus } from '../../components/Icons';
 import { alurApi } from '../../api/klinik';
+import { sanitizeForm } from '../../utils/validation';
 import {
   ActiveBadge,
   EmptyBox,
@@ -112,14 +113,16 @@ function Section({ type, onError, onFlash }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form[titleKey].trim()) return setFormError(`${cfg.titleLabel} wajib diisi.`);
-    if (cfg.descRequired && !form.deskripsi.trim()) return setFormError('Deskripsi wajib diisi.');
-    if (!form.kategori_id) return setFormError('Kategori alur berobat wajib dipilih.');
-    if (Number(form.urutan) < 0 || !Number.isInteger(Number(form.urutan)))
+    // Sanitasi input teks + alert peringatan bila ada konten HTML/script
+    const clean = sanitizeForm(form, { judul: cfg.titleLabel, deskripsi: 'Deskripsi' });
+    if (!clean[titleKey].trim()) return setFormError(`${cfg.titleLabel} wajib diisi.`);
+    if (cfg.descRequired && !clean.deskripsi.trim()) return setFormError('Deskripsi wajib diisi.');
+    if (!clean.kategori_id) return setFormError('Kategori alur berobat wajib dipilih.');
+    if (Number(clean.urutan) < 0 || !Number.isInteger(Number(clean.urutan)))
       return setFormError('Urutan harus bilangan bulat ≥ 0.');
 
     const body = {
-      ...form,
+      ...clean,
       kategori_id: Number(form.kategori_id),
       urutan: Number(form.urutan || 0),
     };
@@ -152,10 +155,11 @@ function Section({ type, onError, onFlash }) {
 
   const saveCategory = async (e) => {
     e.preventDefault();
+    const clean = sanitizeForm(categoryForm, { nama: 'Nama Kategori', judul: 'Judul Kategori', deskripsi: 'Deskripsi Kategori' });
     const body = {
-      nama: categoryForm.nama.trim(),
-      judul: categoryForm.judul.trim(),
-      deskripsi: categoryForm.deskripsi.trim(),
+      nama: clean.nama,
+      judul: clean.judul,
+      deskripsi: clean.deskripsi,
     };
     if (!body.nama) {
       setCategoryError('Nama kategori wajib diisi.');

@@ -5,6 +5,7 @@ import SearchInput from '../../components/SearchInput';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { Plus } from '../../components/Icons';
 import { buildBody, dokterApi, jadwalApi } from '../../api/klinik';
+import { sanitizeForm } from '../../utils/validation';
 import {
   ActiveBadge,
   EmptyBox,
@@ -28,12 +29,22 @@ import {
 const dokterInitial = { nama: '', spesialisasi: '', no_str: '', is_active: true, foto: null, fotoUrl: '' };
 const jadwalInitial = {
   dokter_id: '',
-  hari: 'Senin',
+  hari_list: ['Senin'], // multi-hari: satu jadwal bisa berlaku beberapa hari sekaligus
   jam_mulai: '08:00',
   jam_selesai: '12:00',
   ruang: '',
+  kuota_pasien: '',
+  status_libur: false,
+  catatan: '',
   is_active: true,
 };
+
+const quickDayPresets = [
+  { label: 'Senin–Jumat', days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] },
+  { label: 'Senin–Sabtu', days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] },
+  { label: 'Sabtu–Minggu', days: ['Sabtu', 'Minggu'] },
+  { label: 'Semua Hari', days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] },
+];
 
 export default function DokterJadwal() {
   const [tab, setTab] = useState('dokter');
@@ -106,10 +117,13 @@ export default function DokterJadwal() {
         item
           ? {
               dokter_id: String(item.dokter_id),
-              hari: item.hari,
+              hari_list: [item.hari], // edit satu baris jadwal = satu hari
               jam_mulai: time5(item.jam_mulai),
               jam_selesai: time5(item.jam_selesai),
               ruang: item.ruang || '',
+              kuota_pasien: item.kuota_pasien ?? '',
+              status_libur: Boolean(item.status_libur),
+              catatan: item.catatan || '',
               is_active: item.is_active,
             }
           : jadwalInitial
@@ -124,10 +138,17 @@ export default function DokterJadwal() {
     e.preventDefault();
     const { type, item } = editing;
 
-    if (type === 'dokter' && !form.nama.trim()) return setFormError('Nama dokter wajib diisi.');
+    // Sanitasi input teks + alert peringatan bila ada konten HTML/script
+    const clean = sanitizeForm(form, type === 'dokter'
+      ? { nama: 'Nama Dokter', spesialisasi: 'Spesialisasi' }
+      : { ruang: 'Ruang', catatan: 'Catatan' });
+
+    if (type === 'dokter' && !clean.nama.trim()) return setFormError('Nama dokter wajib diisi.');
     if (type === 'jadwal') {
-      if (!form.dokter_id || !form.hari || !form.jam_mulai || !form.jam_selesai)
-        return setFormError('Dokter, hari, jam mulai, dan jam selesai wajib diisi.');
+      if (!form.dokter_id || !form.jam_mulai || !form.jam_selesai)
+        return setFormError('Dokter, jam mulai, dan jam selesai wajib diisi.');
+      if (!Array.isArray(form.hari_list) || form.hari_list.length === 0)
+        return setFormError('Pilih minimal satu hari.');
       if (form.jam_selesai <= form.jam_mulai)
         return setFormError('Jam selesai harus lebih besar dari jam mulai.');
     }
@@ -138,19 +159,29 @@ export default function DokterJadwal() {
       if (type === 'dokter') {
         const body = buildBody(
           {
-            nama: form.nama,
-            spesialisasi: form.spesialisasi,
-            no_str: form.no_str,
-            is_active: form.is_active,
+            nama: clean.nama,
+            spesialisasi: clean.spesialisasi,
+            no_str: clean.no_str,
+            is_active: clean.is_active,
           },
           form.foto
         );
         if (item) await dokterApi.update(item.id, body);
         else await dokterApi.create(body);
       } else {
-        const body = { ...form, dokter_id: Number(form.dokter_id) };
-        if (item) await jadwalApi.update(item.id, body);
-        else await jadwalApi.create(body);
+        const body = {
+          ...clean,
+          hari_list: clean.hari_list,
+          dokter_id: Number(clean.dokter_id),
+          kuota_pasien: clean.kuota_pasien === '' ? null : Number(clean.kuota_pasien),
+        };
+        if (item) {
+          // Edit: satu baris = satu hari (update normal)
+          await jadwalApi.update(item.id, { ...body, hari: clean.hari_list[0], hari_list: undefined });
+        } else {
+          // Tambah: bisa membuat beberapa baris jadwal sekaligus
+          await jadwalApi.create(body);
+        }
       }
       setEditing(null);
       flash(type === 'dokter' ? 'Data dokter berhasil disimpan.' : 'Jadwal praktik berhasil disimpan.');
@@ -281,7 +312,11 @@ export default function DokterJadwal() {
                 <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
                   <span className="text-sm font-semibold text-slate-700">
                     {j.hari}, {time5(j.jam_mulai)} – {time5(j.jam_selesai)}
+                    {j.kuota_pasien ? ` · Kuota ${j.kuota_pasien} pasien` : ''}
                   </span>
+                  {j.status_libur && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-700">Libur</span>
+                  )}
                   <ActiveBadge active={j.is_active} />
                   <RowActions
                     onEdit={() => openForm('jadwal', j)}
@@ -335,12 +370,53 @@ export default function DokterJadwal() {
                   ))}
                 </select>
               </Field>
-              <Field label="Hari" required>
-                <select value={form.hari} onChange={onChange('hari')} className={inputCls}>
-                  {HARI.map((h) => (
-                    <option key={h} value={h}>{h}</option>
-                  ))}
-                </select>
+              <Field label="Hari Praktik" required hint="(boleh pilih lebih dari satu)">
+                <div className="mt-2 rounded-md border border-slate-200 bg-slate-50 p-3">
+                  {/* Preset cepat */}
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {quickDayPresets.map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => set('hari_list')(preset.days)}
+                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {HARI.map((h) => (
+                      <label
+                        key={h}
+                        className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                          form.hari_list?.includes(h)
+                            ? 'border-red-300 bg-red-50 text-red-700'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={form.hari_list?.includes(h) || false}
+                          onChange={() =>
+                            set('hari_list')(
+                              form.hari_list?.includes(h)
+                                ? form.hari_list.filter((x) => x !== h)
+                                : [...(form.hari_list || []), h]
+                            )
+                          }
+                          className="h-4 w-4 accent-red-700"
+                        />
+                        {h}
+                      </label>
+                    ))}
+                  </div>
+                  {form.hari_list?.length > 0 && (
+                    <p className="mt-2 text-xs text-slate-500">
+                      Akan dibuat {form.hari_list.length} jadwal: {form.hari_list.join(', ')} pukul {form.jam_mulai}–{form.jam_selesai}
+                    </p>
+                  )}
+                </div>
               </Field>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Field label="Jam Mulai" required>
@@ -353,6 +429,27 @@ export default function DokterJadwal() {
               <Field label="Ruang" hint="(opsional)">
                 <input value={form.ruang} onChange={onChange('ruang')} className={inputCls} />
               </Field>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <Field label="Kuota Pasien" hint="(opsional, per sesi)">
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.kuota_pasien}
+                    onChange={onChange('kuota_pasien')}
+                    className={inputCls}
+                    placeholder="Mis. 20"
+                  />
+                </Field>
+                <Field label="Catatan" hint="(opsional)">
+                  <input value={form.catatan} onChange={onChange('catatan')} className={inputCls} placeholder="Mis. Libur nasional tidak praktik" />
+                </Field>
+              </div>
+              <Toggle
+                label="Dokter libur / cuti"
+                hint="Jadwal bertanda libur tidak tampil sebagai slot praktik aktif di website."
+                checked={form.status_libur}
+                onChange={set('status_libur')}
+              />
               <Toggle label="Aktif" checked={form.is_active} onChange={set('is_active')} />
             </>
           )}

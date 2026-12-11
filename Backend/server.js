@@ -14,10 +14,12 @@ const homepageIntroRoutes = require('./routes/homepageIntroRoutes');
 const activityRoutes = require('./routes/activityRoutes');
 const galeriPscRoutes = require('./routes/galeriPscRoutes');
 const ulasanRoutes = require('./routes/ulasanRoutes');
+const tarifRoutes = require('./routes/tarifRoutes');
 const Ulasan = require('./models/Ulasan');
 const ActivityLog = require('./models/ActivityLog');
 const { ensureAlurBerobatKategori } = require('./utils/clinicMigrations');
 const { dropRemovedHeroColumns } = require('./utils/heroMigrations');
+const { sanitizeRequest } = require('./utils/inputSanitizer');
 const { ensureHomepageIntroSchema } = require('./utils/homepageIntroMigrations');
 const path = require('path');
 const multer = require('multer');
@@ -27,6 +29,9 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+// Sanitasi semua input JSON/urlencoded (buang tag HTML/script, karakter kontrol)
+app.use(sanitizeRequest);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Catat request admin setelah middleware proteksi selesai mengisi req.user.
@@ -60,6 +65,7 @@ app.use('/api/homepage-intro', homepageIntroRoutes);
 app.use('/api/activity-logs', activityRoutes);
 app.use('/api/galeri-psc', galeriPscRoutes);
 app.use('/api/ulasan', ulasanRoutes);
+app.use('/api/tarif', tarifRoutes);
 
 app.get('/api/health', (req, res) => {
     return res.status(200).json({ status: 'ok' });
@@ -80,9 +86,11 @@ app.use((error, req, res, next) => {
     }
     if (error instanceof multer.MulterError) {
         if (error.code === 'LIMIT_FILE_SIZE') {
-            return res.status(413).json({ message: 'Ukuran foto maksimal 5 MB' });
+            const isExcel = error.field === 'file';
+            return res.status(413).json({ message: isExcel ? 'Ukuran file Excel maksimal 2 MB' : 'Ukuran foto maksimal 5 MB' });
         }
-        return res.status(400).json({ message: 'Foto harus berformat JPG atau PNG' });
+        if (error.field === 'file') return res.status(400).json({ message: 'File harus berformat .xlsx, .xls, atau .csv' });
+        return res.status(400).json({ message: 'Foto harus berformat JPG atau JPEG' });
     }
     console.error(error);
     return res.status(500).json({ message: 'Server error' });
@@ -96,6 +104,9 @@ async function startServer() {
     const [ulasanColumns] = await sequelize.query('SHOW COLUMNS FROM ulasan');
     if (ulasanColumns.some((column) => column.Field === 'nama_tampil')) {
         await sequelize.query('ALTER TABLE ulasan DROP COLUMN nama_tampil');
+    }
+    if (!ulasanColumns.some((column) => column.Field === 'apresiasi_pengunjung')) {
+        await sequelize.query('ALTER TABLE ulasan ADD COLUMN apresiasi_pengunjung INT NOT NULL DEFAULT 0');
     }
     const ulasanAwal = [
         {
@@ -163,6 +174,7 @@ async function startServer() {
         }
         await sequelize.query(`UPDATE ${table} SET klinik_id = 1 WHERE klinik_id IS NULL`);
     }
+    // Tabel kategori & item rincian tarif (fitur revisi web) sudah dibuat oleh sync() di atas
     await ensureAlurBerobatKategori(sequelize);
     await ensureHomepageIntroSchema(sequelize);
     await dropRemovedHeroColumns(sequelize);

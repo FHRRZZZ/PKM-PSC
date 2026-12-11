@@ -5,6 +5,7 @@ import MessageError from '../../components/MessageError';
 import ToggleSwitch from '../../components/ToggleSwitch';
 import { Button } from '../../components/Button';
 import { createHeroSlide, deleteHeroSlide, getHeroSlidesAdmin, updateHeroSlide } from '../../api/hero';
+import { validateImageFile } from '../../utils/validation';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const empty = { eyebrow: 'Dinas Kesehatan Kota Depok', title: '', description: '', urutan: 0, is_active: true, background_image: '' };
@@ -79,7 +80,11 @@ export default function HeroPage() {
         <div><h2 className="text-sm font-bold text-slate-900">{editingId ? 'Edit slide' : 'Slide baru'}</h2><p className="mt-1 text-xs text-slate-500">Gunakan gambar JPG/PNG maksimal 5 MB.</p></div>
         {['eyebrow', 'title', 'description'].map((field) => <label key={field} className="block text-sm font-semibold text-slate-800">{field.replaceAll('_', ' ')}{field === 'title' && ' *'}{field === 'description' ? <textarea required={field === 'description'} value={form[field] || ''} onChange={(event) => change(field, event.target.value)} rows={3} className="mt-2 w-full rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500" /> : <input required={field === 'title'} value={form[field] || ''} onChange={(event) => change(field, event.target.value)} className="mt-2 w-full rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-red-500" />}</label>)}
         <div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-semibold text-slate-800">Urutan<input type="number" min="0" value={form.urutan} onChange={(event) => change('urutan', event.target.value)} className="mt-2 w-full rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal" /></label><div className="rounded-md border border-slate-100 p-3"><ToggleSwitch checked={Boolean(form.is_active)} onChange={(value) => change('is_active', value?.target ? value.target.checked : value)} label="Tampilkan slide" description="Slide dapat muncul di landing page." /></div></div>
-        <label className="block text-sm font-semibold text-slate-800">Background hero<input type="file" accept="image/jpeg,image/png" onChange={(event) => setBackgroundFile(event.target.files?.[0] || null)} className="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-semibold file:text-red-700" />{form.background_image && <img src={assetUrl(form.background_image)} alt="Background saat ini" className="mt-3 h-24 w-full rounded-md object-cover" />}</label>
+        <label className="block text-sm font-semibold text-slate-800">Background hero<input type="file" accept="image/jpeg,image/jpg,.jpg,.jpeg" onChange={(event) => {
+          const file = event.target.files?.[0] || null;
+          if (file && !validateImageFile(file).ok) { event.target.value = ''; return; }
+          setBackgroundFile(file);
+        }}  className="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-semibold file:text-red-700" />{form.background_image && <img src={assetUrl(form.background_image)} alt="Background saat ini" className="mt-3 h-24 w-full rounded-md object-cover" />}</label>
         <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={reset}>Batal</Button><Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan Slide'}</Button></div>
       </form>
     </div>

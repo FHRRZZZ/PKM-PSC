@@ -37,6 +37,7 @@ const KlinikManagePage  = lazy(() => import('./pages/klinik/KlinikManagePage'));
 const GaleriPSCPage     = lazy(() => import('./pages/galeri/GaleriPSCPage'));
 const UlasanPage        = lazy(() => import('./pages/ulasan/UlasanPage'));
 const IntroPage         = lazy(() => import('./pages/intro/IntroPage'));
+const TarifPage         = lazy(() => import('./pages/layanan/TarifPage'));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center">
@@ -74,6 +75,7 @@ function App() {
               <Route path="/admin/kontak" element={<KontakPage />} />
               <Route path="/admin/hero" element={<HeroPage />} />
               <Route path="/admin/intro" element={<IntroPage />} />
+              <Route path="/admin/tarif" element={<TarifPage />} />
               <Route path="/admin/klinik" element={<LayananPage clinicCatalog />} />
               <Route path="/admin/klinik/kelola" element={<KlinikManagePage />} />
               <Route path="/admin/klinik/profil" element={<ProfilKlinik />} />

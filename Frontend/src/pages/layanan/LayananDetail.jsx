@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
 import { getLayananPublik } from '../../api/layanan';
+import { getTarifItems, getTarifKategori } from '../../api/tarif';
 import { usePageSeo } from '../../utils/seo';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -47,6 +48,7 @@ export default function LayananDetail() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [tarif, setTarif] = useState({ kategori: [], items: [] });
 
   // Satu request: daftar layanan aktif dipakai untuk sidebar, detail, dan prev/next
   useEffect(() => {
@@ -54,6 +56,14 @@ export default function LayananDetail() {
       .then((data) => setItems(Array.isArray(data) ? data : []))
       .catch((err) => setError(err.message || 'Gagal memuat layanan.'))
       .finally(() => setLoading(false));
+
+    // Muat rincian tarif berkategori (publik)
+    Promise.all([getTarifKategori(), getTarifItems()])
+      .then(([kategori, itemList]) => setTarif({
+        kategori: Array.isArray(kategori) ? kategori : [],
+        items: Array.isArray(itemList) ? itemList : [],
+      }))
+      .catch(() => {});
   }, [jenis]);
 
   const index = items.findIndex((i) => i.slug === slug);
@@ -157,6 +167,31 @@ export default function LayananDetail() {
             <div className="mt-6 rounded-md border border-slate-200 bg-slate-50 p-4 sm:p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tarif</p>
               <p className="mt-1 text-xl font-bold text-red-700">{rupiah(current.tarif)}</p>
+            </div>
+          )}
+
+          {tarif.kategori.length > 0 && (
+            <div className="mt-8">
+              <h3 className="text-lg font-bold text-slate-900">Rincian Tarif</h3>
+              {tarif.kategori.map((k) => {
+                const rows = tarif.items.filter((i) => String(i.kategori_id) === String(k.id));
+                if (rows.length === 0) return null;
+                return (
+                  <div key={k.id} className="mt-4 overflow-hidden rounded-md border border-slate-200">
+                    <p className="bg-slate-50 px-4 py-2.5 font-semibold text-slate-800">{k.nama}</p>
+                    <table className="w-full text-sm">
+                      <tbody className="divide-y divide-slate-100">
+                        {rows.map((i) => (
+                          <tr key={i.id}>
+                            <td className="px-4 py-2.5 text-slate-700">{i.nama}</td>
+                            <td className="px-4 py-2.5 text-right font-semibold text-slate-900">{rupiah(i.tarif)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })}
             </div>
           )}
         </article>
