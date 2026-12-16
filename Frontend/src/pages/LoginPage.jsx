@@ -224,16 +224,12 @@ export default function LoginPage() {
                 <span className="text-stone-600 select-none">Ingat Saya</span>
               </label>
 
-              <a
-                href="#lupa-sandi"
-                onClick={(e) => {
-                  e.preventDefault();
-                  alert('Silakan hubungi Superadmin untuk reset kata sandi.');
-                }}
+              <Link
+                to="/forgot-password"
                 className="text-red-700 hover:text-red-800 font-medium text-xs sm:text-sm"
               >
                 Lupa Kata Sandi?
-              </a>
+              </Link>
             </div>
 
             {/* Tombol Login */}

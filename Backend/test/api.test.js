@@ -3,6 +3,8 @@ const { once } = require('node:events');
 const { after, before, test } = require('node:test');
 const { createSlug, parseId } = require('../utils/api');
 const { requireRole } = require('../middleware/protect');
+const Admin = require('../models/Admin');
+const adminController = require('../controllers/adminController');
 const Layanan = require('../models/Layanan');
 const { createLayanan } = require('../controllers/layananController');
 const { createIntro } = require('../controllers/homepageIntroController');
@@ -10,6 +12,13 @@ const { dropRemovedHeroColumns } = require('../utils/heroMigrations');
 const { ensureHomepageIntroSchema } = require('../utils/homepageIntroMigrations');
 const { ensureAlurBerobatKategori, ensureStrukturUnit } = require('../utils/clinicMigrations');
 const { createLoginAttemptLimiter } = require('../utils/loginAttemptLimiter');
+const { createPasswordRecoveryLimiter } = require('../utils/passwordRecoveryLimiter');
+const { Op } = require('sequelize');
+const {
+    createPasswordRecoveryHandler,
+    findAdminByEmail,
+    readSupportWaNumber,
+} = require('../controllers/passwordRecoveryController');
 const {
     createKategoriAlur,
     createStruktur,
@@ -20,6 +29,20 @@ const { app } = require('../server');
 
 let server;
 let baseUrl;
+
+function createControllerResponse() {
+    return {
+        statusCode: null,
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        json(body) {
+            this.body = body;
+            return this;
+        }
+    };
+}
 
 before(async () => {
     server = app.listen(0, '127.0.0.1');
@@ -99,6 +122,106 @@ test('parseId accepts only safe positive integer identifiers', () => {
     assert.equal(parseId('9007199254740992'), null);
 });
 
+test('admin account list is scoped to regular admins', async () => {
+    const originalFindAll = Admin.findAll;
+    const response = createControllerResponse();
+    let query;
+    Admin.findAll = async (options) => {
+        query = options;
+        return [];
+    };
+
+    try {
+        await adminController.getAdmins({}, response);
+        assert.equal(response.statusCode, 200);
+        assert.deepEqual(query.where, { role: 'admin' });
+    } finally {
+        Admin.findAll = originalFindAll;
+    }
+});
+
+test('admin account creation rejects superadmin role assignment', async () => {
+    const originalCreate = Admin.create;
+    const response = createControllerResponse();
+    let createCalled = false;
+    Admin.create = async () => {
+        createCalled = true;
+    };
+
+    try {
+        await adminController.createAdmin({
+            body: {
+                username: 'operator',
+                email: 'operator@example.com',
+                password: 'a-secure-password',
+                role: 'superadmin'
+            }
+        }, response);
+        assert.equal(response.statusCode, 400);
+        assert.equal(createCalled, false);
+    } finally {
+        Admin.create = originalCreate;
+    }
+});
+
+test('admin account updates and deletes cannot target superadmins', async () => {
+    const originalFindByPk = Admin.findByPk;
+    let updateCalled = false;
+    let destroyCalled = false;
+    Admin.findByPk = async () => ({
+        role: 'superadmin',
+        async update() {
+            updateCalled = true;
+        },
+        async destroy() {
+            destroyCalled = true;
+        }
+    });
+
+    try {
+        const updateResponse = createControllerResponse();
+        await adminController.updateAdmin({
+            params: { id: '2' },
+            body: { username: 'changed' }
+        }, updateResponse);
+        assert.equal(updateResponse.statusCode, 404);
+
+        const deleteResponse = createControllerResponse();
+        await adminController.deleteAdmin({
+            params: { id: '2' },
+            user: { id: 1 }
+        }, deleteResponse);
+        assert.equal(deleteResponse.statusCode, 404);
+        assert.equal(updateCalled, false);
+        assert.equal(destroyCalled, false);
+    } finally {
+        Admin.findByPk = originalFindByPk;
+    }
+});
+
+test('admin account role cannot be changed through update endpoint', async () => {
+    const originalFindByPk = Admin.findByPk;
+    let updateCalled = false;
+    Admin.findByPk = async () => ({
+        role: 'admin',
+        async update() {
+            updateCalled = true;
+        }
+    });
+
+    try {
+        const response = createControllerResponse();
+        await adminController.updateAdmin({
+            params: { id: '2' },
+            body: { role: 'superadmin' }
+        }, response);
+        assert.equal(response.statusCode, 400);
+        assert.equal(updateCalled, false);
+    } finally {
+        Admin.findByPk = originalFindByPk;
+    }
+});
+
 test('login limiter blocks after three failures and permits retry after 30 seconds', () => {
     let currentTime = 1000;
     const limiter = createLoginAttemptLimiter({ now: () => currentTime });
@@ -117,6 +240,171 @@ test('login limiter blocks after three failures and permits retry after 30 secon
         locked: false,
         attemptsRemaining: 3,
     });
+});
+
+test('password recovery validates and normalizes email before checking admin accounts', async () => {
+    const lookedUpEmails = [];
+    const handler = createPasswordRecoveryHandler({
+        lookupAdmin: async (email) => {
+            lookedUpEmails.push(email);
+            return email === 'operator@example.com' ? { id: 2 } : null;
+        },
+        getSupportWaNumber: () => '6281234567890',
+        limiter: createPasswordRecoveryLimiter(),
+        log: () => {},
+        logError: () => {},
+    });
+    const createResponse = () => ({
+        statusCode: null,
+        headers: {},
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        set(name, value) {
+            this.headers[name] = value;
+            return this;
+        },
+        json(body) {
+            this.body = body;
+            return this;
+        },
+    });
+    const request = {
+        ip: '127.0.0.1',
+        body: { email: ' Operator@Example.com ' },
+    };
+
+    const invalidResponse = createResponse();
+    await handler({ ...request, body: { email: 'not-an-email' } }, invalidResponse);
+    assert.equal(invalidResponse.statusCode, 400);
+    assert.deepEqual(lookedUpEmails, []);
+
+    const successResponse = createResponse();
+    await handler(request, successResponse);
+    assert.equal(successResponse.statusCode, 200);
+    assert.deepEqual(successResponse.body, {
+        accountFound: true,
+        supportWaNumber: '6281234567890',
+    });
+
+    const missingAccountResponse = createResponse();
+    await handler({ ...request, body: { email: 'missing@example.com' } }, missingAccountResponse);
+    assert.equal(missingAccountResponse.statusCode, 200);
+    assert.deepEqual(missingAccountResponse.body, {
+        accountFound: false,
+        supportWaNumber: null,
+    });
+    assert.deepEqual(lookedUpEmails, ['operator@example.com', 'missing@example.com']);
+});
+
+test('support WhatsApp number is normalized from backend configuration and rejected if invalid', () => {
+    const previousValue = process.env.SUPPORT_WA_NUMBER;
+
+    try {
+        process.env.SUPPORT_WA_NUMBER = '+62 812-3456-7890';
+        assert.equal(readSupportWaNumber(), '6281234567890');
+
+        process.env.SUPPORT_WA_NUMBER = 'invalid';
+        assert.equal(readSupportWaNumber(), null);
+    } finally {
+        if (previousValue === undefined) delete process.env.SUPPORT_WA_NUMBER;
+        else process.env.SUPPORT_WA_NUMBER = previousValue;
+    }
+});
+
+test('password recovery lookup only searches regular admin accounts case-insensitively', async () => {
+    const originalFindOne = Admin.findOne;
+    let query;
+    Admin.findOne = async (options) => {
+        query = options;
+        return null;
+    };
+
+    try {
+        await findAdminByEmail('operator@example.com');
+        assert.deepEqual(query.attributes, ['id']);
+        assert.deepEqual(query.where[Op.and][0], { role: 'admin' });
+        assert.equal(query.where[Op.and].length, 2);
+    } finally {
+        Admin.findOne = originalFindOne;
+    }
+});
+
+test('password recovery rate limit blocks further requests in its time window', () => {
+    let currentTime = 1000;
+    const limiter = createPasswordRecoveryLimiter({
+        maxRequests: 2,
+        windowMs: 60000,
+        now: () => currentTime,
+    });
+
+    assert.equal(limiter.consume('127.0.0.1').allowed, true);
+    assert.equal(limiter.consume('127.0.0.1').allowed, true);
+    assert.deepEqual(limiter.consume('127.0.0.1'), {
+        allowed: false,
+        retryAfterSeconds: 60,
+    });
+
+    currentTime += 60000;
+    assert.equal(limiter.consume('127.0.0.1').allowed, true);
+});
+
+test('password recovery handler returns 429 when the caller exceeds its request limit', async () => {
+    const limiter = createPasswordRecoveryLimiter({ maxRequests: 1 });
+    const handler = createPasswordRecoveryHandler({
+        lookupAdmin: async () => null,
+        limiter,
+        log: () => {},
+        logError: () => {},
+    });
+    const createResponse = () => ({
+        statusCode: null,
+        headers: {},
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        set(name, value) {
+            this.headers[name] = value;
+            return this;
+        },
+        json(body) {
+            this.body = body;
+            return this;
+        },
+    });
+    const request = {
+        ip: '127.0.0.1',
+        body: { email: 'operator@example.com' },
+    };
+
+    await handler(request, createResponse());
+    const limitedResponse = createResponse();
+    await handler(request, limitedResponse);
+
+    assert.equal(limitedResponse.statusCode, 429);
+    assert.equal(limitedResponse.headers['Retry-After'], '900');
+});
+
+test('password recovery lookup failures return a service error without exposing account details', async () => {
+    const response = createControllerResponse();
+    const handler = createPasswordRecoveryHandler({
+        lookupAdmin: async () => {
+            throw new Error('Database connection details');
+        },
+        limiter: createPasswordRecoveryLimiter(),
+        log: () => {},
+        logError: () => {},
+    });
+
+    await handler({
+        ip: '127.0.0.1',
+        body: { email: 'operator@example.com' },
+    }, response);
+
+    assert.equal(response.statusCode, 503);
+    assert.doesNotMatch(response.body.message, /Database connection details/);
 });
 
 test('hero migration drops legacy columns that exist without requiring every column', async () => {
@@ -401,6 +689,17 @@ test('health endpoint and API not-found response are available', async () => {
     const missing = await fetch(`${baseUrl}/api/unknown`);
     assert.equal(missing.status, 404);
     assert.deepEqual(await missing.json(), { message: 'Endpoint not found' });
+});
+
+test('password recovery endpoint rejects malformed submissions', async () => {
+    const response = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+    });
+
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).message, /email akun yang valid/);
 });
 
 test('admin writes require a bearer token', async () => {

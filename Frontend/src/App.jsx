@@ -8,6 +8,7 @@ import { LOGIN_PATH } from "./utils/routes";
 import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
 import ForbiddenPage from "./pages/ForbiddenPage";
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 
 // Public pages — lazy loaded
 const LayananDetail     = lazy(() => import('./pages/layanan/LayananDetail'));
@@ -20,6 +21,7 @@ const PanduanDetail     = lazy(() => import('./components/public/PanduanDetail')
 
 // Admin pages — lazy loaded (never needed on first visit)
 const AdminDashboard    = lazy(() => import('./pages/admins/AdminsPage'));
+const AdminAccountsPage = lazy(() => import('./pages/admins/AdminAccountsPage'));
 const BeritaPage        = lazy(() => import('./pages/berita/BeritaPage'));
 const FaqPage           = lazy(() => import('./pages/faq/FaqPage'));
 const KontakPage        = lazy(() => import('./pages/kontak/KontakPage'));
@@ -54,6 +56,7 @@ function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/pencarian" element={<SearchPage />} />
           <Route path={LOGIN_PATH} element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/login" element={<Navigate to={LOGIN_PATH} replace />} />
           <Route path="/layanan" element={<LayananDetail />} />
           <Route path="/layanan/:slug" element={<LayananDetail />} />
@@ -87,6 +90,7 @@ function App() {
               <Route path="/admin/klinik/informasi-pasien" element={<InformasiPasien />} />
               <Route element={<ProtectedRoute roles={['superadmin']} />}>
                 <Route path="/admin/log-aktivitas" element={<ActivityLogPage />} />
+                <Route path="/admin/akun-admin" element={<AdminAccountsPage />} />
               </Route>
             </Route>
             <Route path="/admin/layanan" element={<LayananPage />} />

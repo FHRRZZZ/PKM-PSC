@@ -15,7 +15,6 @@ const activityRoutes = require('./routes/activityRoutes');
 const galeriPscRoutes = require('./routes/galeriPscRoutes');
 const ulasanRoutes = require('./routes/ulasanRoutes');
 const tarifRoutes = require('./routes/tarifRoutes');
-const Ulasan = require('./models/Ulasan');
 const ActivityLog = require('./models/ActivityLog');
 const { ensureAlurBerobatKategori, ensureStrukturUnit } = require('./utils/clinicMigrations');
 const { dropRemovedHeroColumns } = require('./utils/heroMigrations');
@@ -108,38 +107,6 @@ async function startServer() {
     if (!ulasanColumns.some((column) => column.Field === 'apresiasi_pengunjung')) {
         await sequelize.query('ALTER TABLE ulasan ADD COLUMN apresiasi_pengunjung INT NOT NULL DEFAULT 0');
     }
-    const ulasanAwal = [
-        {
-            nama_lengkap: 'Ibu Rahmawati',
-            lokasi: 'Pancoran Mas',
-            rating: 5,
-            teks: 'Masya Allah terima kasih banyak PSC 119 Depok! Tadi malam bapak tiba-tiba sesak nafas parah, telepon 119 langsung diangkat tanpa nada tunggu. Dalam 12 menit ambulans dan dokter sudah tiba di rumah kami. Pelayanan sangat ramah dan benar-benar GRATIS tanpa dipungut biaya apapun!',
-            tag: 'Rujukan ke RSUD KISA',
-            jumlah_apresiasi: 142,
-            balasan: 'Sama-sama Ibu Rahmawati. Semoga bapak lekas pulih dan sehat selalu. Tim medis PSC 119 senantiasa siap siaga untuk kesehatan warga Depok kapan pun dibutuhkan. Salam sehat!',
-            warna_biru: false,
-            status: 'terbit',
-            urutan: 0,
-        },
-        {
-            nama_lengkap: 'Pak Budi Santoso',
-            lokasi: 'Sawangan',
-            rating: 5,
-            teks: 'Waktu ada kecelakaan motor di jalan Raya Sawangan, saya langsung telepon 119. Operatornya sangat tenang dan membimbing cara pertolongan pertama sebelum petugas tiba agar korban tidak dipindahkan sembarangan. Ambulans datang cepat, tindakan evakuasi profesional dan hati-hati. Bangga sama Dinkes Depok!',
-            tag: 'Evakuasi Trauma',
-            jumlah_apresiasi: 98,
-            balasan: 'Terima kasih Pak Budi Santoso sudah mau bekerja sama membantu pelaporan perihal kecelakaan lalu lintas. Jangan ragu menghubungi kami untuk kondisi gawat darurat. Kami selalu siaga 24 jam. Jaga keselamatan selalu.',
-            warna_biru: true,
-            status: 'terbit',
-            urutan: 1,
-        },
-    ];
-    for (const ulasan of ulasanAwal) {
-        await Ulasan.findOrCreate({
-            where: { nama_lengkap: ulasan.nama_lengkap },
-            defaults: ulasan,
-        });
-    }
     const [layananTypeColumns] = await sequelize.query('SHOW COLUMNS FROM layanan');
     if (!layananTypeColumns.some((column) => column.Field === 'jenis')) {
         await sequelize.query("ALTER TABLE layanan ADD COLUMN jenis VARCHAR(20) NOT NULL DEFAULT 'ambulans'");
@@ -174,11 +141,8 @@ async function startServer() {
         }
         await sequelize.query(`UPDATE ${table} SET klinik_id = 1 WHERE klinik_id IS NULL`);
     }
-<<<<<<< HEAD
-    await ensureStrukturUnit(sequelize);
-=======
     // Tabel kategori & item rincian tarif (fitur revisi web) sudah dibuat oleh sync() di atas
->>>>>>> origin/main
+    await ensureStrukturUnit(sequelize);
     await ensureAlurBerobatKategori(sequelize);
     await ensureHomepageIntroSchema(sequelize);
     await dropRemovedHeroColumns(sequelize);
