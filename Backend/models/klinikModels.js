@@ -138,6 +138,16 @@ const Dokter = sequelize.define('Dokter', {
         type: DataTypes.STRING(100),
         allowNull: true
     },
+    lulusan: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        comment: 'Riwayat pendidikan / lulusan dokter, tiap baris satu riwayat'
+    },
+    pelatihan: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        comment: 'Riwayat pelatihan dokter, tiap baris satu pelatihan (bisa lebih dari satu)'
+    },
     foto: {
         type: DataTypes.STRING(255),
         allowNull: true
