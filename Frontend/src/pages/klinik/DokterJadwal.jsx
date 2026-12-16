@@ -26,7 +26,7 @@ import {
   useFlash,
 } from './KlinikUI';
 
-const dokterInitial = { nama: '', spesialisasi: '', no_str: '', is_active: true, foto: null, fotoUrl: '' };
+const dokterInitial = { nama: '', spesialisasi: '', no_str: '', lulusan: '', pelatihan: '', is_active: true, foto: null, fotoUrl: '' };
 const jadwalInitial = {
   dokter_id: '',
   hari_list: ['Senin'], // multi-hari: satu jadwal bisa berlaku beberapa hari sekaligus
@@ -106,6 +106,8 @@ export default function DokterJadwal() {
               nama: item.nama || '',
               spesialisasi: item.spesialisasi || '',
               no_str: item.no_str || '',
+              lulusan: item.lulusan || '',
+              pelatihan: item.pelatihan || '',
               is_active: item.is_active,
               foto: null,
               fotoUrl: item.foto || '',
@@ -140,7 +142,7 @@ export default function DokterJadwal() {
 
     // Sanitasi input teks + alert peringatan bila ada konten HTML/script
     const clean = sanitizeForm(form, type === 'dokter'
-      ? { nama: 'Nama Dokter', spesialisasi: 'Spesialisasi' }
+      ? { nama: 'Nama Dokter', spesialisasi: 'Spesialisasi', lulusan: 'Lulusan', pelatihan: 'Pelatihan' }
       : { ruang: 'Ruang', catatan: 'Catatan' });
 
     if (type === 'dokter' && !clean.nama.trim()) return setFormError('Nama dokter wajib diisi.');
@@ -162,6 +164,8 @@ export default function DokterJadwal() {
             nama: clean.nama,
             spesialisasi: clean.spesialisasi,
             no_str: clean.no_str,
+            lulusan: clean.lulusan,
+            pelatihan: clean.pelatihan,
             is_active: clean.is_active,
           },
           form.foto
@@ -277,6 +281,7 @@ export default function DokterJadwal() {
                       <p className="break-words text-xs text-slate-500">{d.spesialisasi || '-'}</p>
                       <p className="mt-1 break-words text-xs text-slate-400">
                         STR: {d.no_str || '-'} · {d.jadwal?.length || 0} jadwal
+                        {d.pelatihan ? ` · ${(d.pelatihan.split('\n').filter(Boolean)).length} pelatihan` : ''}
                       </p>
                     </div>
                   </div>
@@ -348,6 +353,24 @@ export default function DokterJadwal() {
               </Field>
               <Field label="No. STR">
                 <input value={form.no_str} onChange={onChange('no_str')} className={inputCls} />
+              </Field>
+              <Field label="Lulusan / Pendidikan" hint="(satu riwayat per baris)">
+                <textarea
+                  value={form.lulusan}
+                  onChange={onChange('lulusan')}
+                  rows={3}
+                  className={inputCls}
+                  placeholder={'Contoh:\nKedokteran Umum – Universitas Indonesia (2015)\nProgram Studi Spesialis Penyakit Dalam – UI (2022)'}
+                />
+              </Field>
+              <Field label="Pelatihan / Sertifikasi" hint="(bisa lebih dari satu, satu pelatihan per baris)">
+                <textarea
+                  value={form.pelatihan}
+                  onChange={onChange('pelatihan')}
+                  rows={3}
+                  className={inputCls}
+                  placeholder={'Contoh:\nPelatihan ATLS (2016)\nSertifikasi BLS & ACLS (2019)\nPelatihan Triage Gawat Darurat (2022)'}
+                />
               </Field>
               <PhotoInput file={form.foto} url={form.fotoUrl} onChange={set('foto')} label="Foto Dokter" />
               <Toggle

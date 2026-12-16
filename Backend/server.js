@@ -16,7 +16,7 @@ const galeriPscRoutes = require('./routes/galeriPscRoutes');
 const ulasanRoutes = require('./routes/ulasanRoutes');
 const tarifRoutes = require('./routes/tarifRoutes');
 const ActivityLog = require('./models/ActivityLog');
-const { ensureAlurBerobatKategori, ensureStrukturUnit } = require('./utils/clinicMigrations');
+const { ensureAlurBerobatKategori, ensureStrukturUnit, ensureDokterProfil } = require('./utils/clinicMigrations');
 const { dropRemovedHeroColumns } = require('./utils/heroMigrations');
 const { sanitizeRequest } = require('./utils/inputSanitizer');
 const { ensureHomepageIntroSchema } = require('./utils/homepageIntroMigrations');
@@ -141,8 +141,9 @@ async function startServer() {
         }
         await sequelize.query(`UPDATE ${table} SET klinik_id = 1 WHERE klinik_id IS NULL`);
     }
-    // Tabel kategori & item rincian tarif (fitur revisi web) sudah dibuat oleh sync() di atas
     await ensureStrukturUnit(sequelize);
+    await ensureDokterProfil(sequelize);
+    // Tabel kategori & item rincian tarif (fitur revisi web) sudah dibuat oleh sync() di atas
     await ensureAlurBerobatKategori(sequelize);
     await ensureHomepageIntroSchema(sequelize);
     await dropRemovedHeroColumns(sequelize);

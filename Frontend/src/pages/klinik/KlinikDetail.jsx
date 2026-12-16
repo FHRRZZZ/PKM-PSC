@@ -170,6 +170,24 @@ function JamOperasional({ rows, now }) {
   );
 }
 
+function DetailList({ label, items }) {
+  const list = (items || []).filter(Boolean);
+  if (list.length === 0) return null;
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      <ul className="mt-1 space-y-1 text-xs leading-5 text-slate-600">
+        {list.map((item, i) => (
+          <li key={i} className="flex gap-1.5">
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-red-500" aria-hidden="true" />
+            <span className="break-words">{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function DaftarDokter({ dokter, jadwal }) {
   const list = dokter.filter((d) => aktif(d.is_active));
 
@@ -210,7 +228,15 @@ function DaftarDokter({ dokter, jadwal }) {
                 {d.spesialisasi && (
                   <p className="mt-0.5 break-words text-xs font-medium text-red-700">{d.spesialisasi}</p>
                 )}
+                {d.no_str && <p className="mt-0.5 break-words text-[11px] text-slate-400">STR: {d.no_str}</p>}
               </div>
+
+              {(d.lulusan || d.pelatihan) && (
+                <div className="space-y-3 border-t border-slate-100 pt-2">
+                  <DetailList label="Lulusan / Pendidikan" items={String(d.lulusan || '').split('\n')} />
+                  <DetailList label="Pelatihan" items={String(d.pelatihan || '').split('\n')} />
+                </div>
+              )}
 
               <div className="border-t border-slate-100 pt-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jadwal praktik</p>

@@ -84,4 +84,15 @@ async function ensureStrukturUnit(sequelize) {
     }
 }
 
-module.exports = { ensureAlurBerobatKategori, ensureStrukturUnit };
+async function ensureDokterProfil(sequelize) {
+    const [columns] = await sequelize.query('SHOW COLUMNS FROM dokter');
+    const names = new Set(columns.map((column) => column.Field));
+    if (!names.has('lulusan')) {
+        await sequelize.query("ALTER TABLE dokter ADD COLUMN lulusan TEXT NULL COMMENT 'Riwayat pendidikan / lulusan dokter'");
+    }
+    if (!names.has('pelatihan')) {
+        await sequelize.query("ALTER TABLE dokter ADD COLUMN pelatihan TEXT NULL COMMENT 'Riwayat pelatihan dokter, satu per baris'");
+    }
+}
+
+module.exports = { ensureAlurBerobatKategori, ensureStrukturUnit, ensureDokterProfil };

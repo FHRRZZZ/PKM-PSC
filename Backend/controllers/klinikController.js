@@ -284,6 +284,8 @@ exports.createDokter = async (req, res) => {
       nama: body.nama.trim(),
       spesialisasi: body.spesialisasi || null,
       no_str: body.no_str || null,
+      lulusan: typeof body.lulusan === "string" && body.lulusan.trim() ? body.lulusan.trim() : null,
+      pelatihan: typeof body.pelatihan === "string" && body.pelatihan.trim() ? body.pelatihan.trim() : null,
       foto: req.file ? `/uploads/${req.file.filename}` : body.foto || null,
       is_active: toBool(body.is_active, true),
       klinik_id: clinicId(),
@@ -321,6 +323,14 @@ exports.updateDokter = async (req, res) => {
           return res.status(400).json({ message: "nama cannot be empty" });
         }
         updates[field] = body[field] === null ? null : body[field].trim();
+      }
+    }
+    for (const field of ["lulusan", "pelatihan"]) {
+      if (body[field] !== undefined) {
+        if (body[field] !== null && typeof body[field] !== "string") {
+          return res.status(400).json({ message: `${field} must be a string or null` });
+        }
+        updates[field] = body[field] === null || !body[field].trim() ? null : body[field].trim();
       }
     }
     if (body.foto !== undefined && !req.file) {
