@@ -1,9 +1,11 @@
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
+const { clearAdminTokenCookie, readAdminToken } = require('../utils/adminTokenCookie');
+const { isAllowedOrigin } = require('../utils/corsOrigins');
 
 exports.protects = async (req, res, next) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = readAdminToken(req);
+    if (!token) {
         return res.status(401).json({ message: 'Unauthorized' });
     }
 
@@ -14,9 +16,17 @@ exports.protects = async (req, res, next) => {
 
     let tokenUser;
     try {
-        tokenUser = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET);
+        tokenUser = jwt.verify(token, process.env.JWT_SECRET);
     } catch {
+        clearAdminTokenCookie(res);
         return res.status(401).json({ message: 'Unauthorized' });
+    }
+
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+        const csrfToken = req.get('x-csrf-token');
+        if (!isAllowedOrigin(req.get('origin')) || !tokenUser.csrfToken || csrfToken !== tokenUser.csrfToken) {
+            return res.status(403).json({ message: 'Invalid CSRF token' });
+        }
     }
 
     try {
@@ -31,6 +41,7 @@ exports.protects = async (req, res, next) => {
         }
 
         req.user = user;
+        req.csrfToken = tokenUser.csrfToken;
         return next();
     } catch (error) {
         console.error(error);

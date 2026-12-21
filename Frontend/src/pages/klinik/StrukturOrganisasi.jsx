@@ -32,6 +32,8 @@ const initial = {
   fotoUrl: '',
 };
 
+const depthIndentClasses = ['pl-4', 'pl-10', 'pl-16', 'pl-[88px]', 'pl-[112px]', 'pl-[136px]'];
+
 // Susun daftar datar menjadi urutan pohon dengan kedalaman
 function flatten(items) {
   const ids = new Set(items.map((i) => i.id));
@@ -233,8 +235,7 @@ export default function StrukturOrganisasi() {
             {rows.map((r) => (
               <div
                 key={r.id}
-                style={{ paddingLeft: `${Math.min(r.depth, 5) * 24 + 16}px` }}
-                className="flex min-w-0 flex-col gap-3 py-4 pr-4 sm:flex-row sm:items-center sm:justify-between sm:pr-5"
+                className={`flex min-w-0 flex-col gap-3 py-4 pr-4 sm:flex-row sm:items-center sm:justify-between sm:pr-5 ${depthIndentClasses[Math.min(r.depth, 5)]}`}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   {r.depth > 0 && <span className="text-slate-300">└</span>}

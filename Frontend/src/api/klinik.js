@@ -1,40 +1,6 @@
-// API CMS Klinik -> /api/klinik
-// Response backend: array/objek langsung (bukan { data }), error: { message }.
-// TODO: samakan getToken() & penanganan 401 dengan pola di src/api/berita.js
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const BASE = `${API_URL}/api/klinik`;
+import { request as apiRequest } from './client';
 
-const getToken = () => localStorage.getItem('token');
-
-async function request(path, { method = 'GET', body } = {}) {
-  const headers = {};
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const isForm = body instanceof FormData;
-  if (body && !isForm) headers['Content-Type'] = 'application/json';
-
-  const res = await fetch(`${BASE}${path}`, {
-    method,
-    headers,
-    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
-  });
-
-  const data = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    const fallback =
-      res.status === 401
-        ? 'Sesi berakhir atau token tidak valid. Silakan login ulang.'
-        : res.status === 403
-          ? 'Anda tidak memiliki izin untuk aksi ini.'
-          : 'Terjadi kesalahan pada server.';
-    const err = new Error(data?.message || fallback);
-    err.status = res.status;
-    throw err;
-  }
-  return data;
-}
+const request = (path, options) => apiRequest(`/api/klinik${path}`, options);
 
 // Jika ada file -> multipart (field `foto`), jika tidak -> JSON.
 // Catatan: null/undefined tidak dikirim lewat multipart.

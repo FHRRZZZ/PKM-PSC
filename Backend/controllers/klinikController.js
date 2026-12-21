@@ -377,6 +377,7 @@ exports.deleteDokter = async (req, res) => {
 exports.getAllJadwal = async (req, res) => {
   try {
     const jadwal = await JadwalPraktik.findAll({
+      where: clinicWhere(req, req.user ? {} : { is_active: true }),
       include: [
         {
           model: Dokter,

@@ -1,7 +1,8 @@
 const express = require("express");
 const tarifController = require("../controllers/tarifController");
 const { protects, requireRole } = require("../middleware/protect");
-const { excelUpload } = require("../middleware/upload");
+const { excelUpload, validateExcelUpload } = require("../middleware/upload");
+const { sanitizeRequest } = require("../utils/inputSanitizer");
 
 const router = express.Router();
 const adminOnly = [protects, requireRole("admin", "superadmin")];
@@ -24,6 +25,8 @@ router.post(
   "/upload-excel",
   ...adminOnly,
   excelUpload.single("file"),
+  validateExcelUpload,
+  sanitizeRequest,
   tarifController.uploadExcel,
 );
 

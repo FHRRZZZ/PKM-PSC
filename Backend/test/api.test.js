@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { after, before, test } = require('node:test');
 const { createSlug, parseId } = require('../utils/api');
-const { requireRole } = require('../middleware/protect');
+const { protects, requireRole } = require('../middleware/protect');
 const Admin = require('../models/Admin');
 const adminController = require('../controllers/adminController');
 const Layanan = require('../models/Layanan');
@@ -10,9 +10,18 @@ const { createLayanan } = require('../controllers/layananController');
 const { createIntro } = require('../controllers/homepageIntroController');
 const { dropRemovedHeroColumns } = require('../utils/heroMigrations');
 const { ensureHomepageIntroSchema } = require('../utils/homepageIntroMigrations');
-const { ensureAlurBerobatKategori, ensureStrukturUnit } = require('../utils/clinicMigrations');
-const { createLoginAttemptLimiter } = require('../utils/loginAttemptLimiter');
+const {
+    ensureAlurBerobatKategori,
+    ensureJadwalPraktikSchema,
+    ensureStrukturUnit
+} = require('../utils/clinicMigrations');
+const {
+    createLoginAttemptLimiter,
+    createMemoryLoginAttemptStore
+} = require('../utils/loginAttemptLimiter');
 const { createPasswordRecoveryLimiter } = require('../utils/passwordRecoveryLimiter');
+const { sanitizeRequest } = require('../utils/inputSanitizer');
+const { securityHeaders, API_CSP } = require('../middleware/securityHeaders');
 const { Op } = require('sequelize');
 const {
     createPasswordRecoveryHandler,
@@ -20,12 +29,14 @@ const {
     readSupportWaNumber,
 } = require('../controllers/passwordRecoveryController');
 const {
+    getAllJadwal,
     createKategoriAlur,
     createStruktur,
     updateKategoriAlur
 } = require('../controllers/klinikController');
-const { KategoriAlurBerobat, StrukturOrganisasi } = require('../models/klinikModels');
+const { JadwalPraktik, KategoriAlurBerobat, StrukturOrganisasi } = require('../models/klinikModels');
 const { app } = require('../server');
+const jwt = require('jsonwebtoken');
 
 let server;
 let baseUrl;
@@ -122,6 +133,51 @@ test('parseId accepts only safe positive integer identifiers', () => {
     assert.equal(parseId('9007199254740992'), null);
 });
 
+test('request sanitizer cleans nested values and consistently marks risky input', () => {
+    const req = {
+        body: {
+            title: 'Safe <script>alert(1)</script> title',
+            metadata: { description: '<b>Unsafe</b>' },
+        },
+    };
+
+    sanitizeRequest(req, {}, () => {});
+
+    assert.deepEqual(req.body, {
+        title: 'Safe alert(1) title',
+        metadata: { description: 'Unsafe' },
+    });
+    assert.equal(req.sanitizationWarning, true);
+
+    const safeReq = { body: { title: 'Ordinary text' } };
+    sanitizeRequest(safeReq, {}, () => {});
+    assert.equal(safeReq.sanitizationWarning, false);
+});
+
+test('security headers add HSTS only for production HTTPS requests', () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    const secureHeaders = {};
+    const insecureHeaders = {};
+    const responseFor = (headers) => ({
+        setHeader(name, value) {
+            headers[name.toLowerCase()] = value;
+        },
+    });
+
+    try {
+        securityHeaders({ secure: true }, responseFor(secureHeaders), () => {});
+        securityHeaders({ secure: false }, responseFor(insecureHeaders), () => {});
+        assert.equal(secureHeaders['strict-transport-security'], 'max-age=31536000');
+        assert.equal(insecureHeaders['strict-transport-security'], undefined);
+        assert.equal(secureHeaders['content-security-policy'], API_CSP);
+        assert.equal(secureHeaders['content-security-policy-report-only'], undefined);
+    } finally {
+        if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = originalNodeEnv;
+    }
+});
+
 test('admin account list is scoped to regular admins', async () => {
     const originalFindAll = Admin.findAll;
     const response = createControllerResponse();
@@ -137,6 +193,42 @@ test('admin account list is scoped to regular admins', async () => {
         assert.deepEqual(query.where, { role: 'admin' });
     } finally {
         Admin.findAll = originalFindAll;
+    }
+});
+
+test('public practice schedules are scoped to the active clinic schedules', async () => {
+    const originalFindAll = JadwalPraktik.findAll;
+    const response = createControllerResponse();
+    let query;
+    JadwalPraktik.findAll = async (options) => {
+        query = options;
+        return [];
+    };
+
+    try {
+        await getAllJadwal({}, response);
+        assert.equal(response.statusCode, 200);
+        assert.deepEqual(query.where, { klinik_id: 1, is_active: true });
+    } finally {
+        JadwalPraktik.findAll = originalFindAll;
+    }
+});
+
+test('authenticated practice schedule requests include inactive schedules from the active clinic', async () => {
+    const originalFindAll = JadwalPraktik.findAll;
+    const response = createControllerResponse();
+    let query;
+    JadwalPraktik.findAll = async (options) => {
+        query = options;
+        return [];
+    };
+
+    try {
+        await getAllJadwal({ user: { id: 1 } }, response);
+        assert.equal(response.statusCode, 200);
+        assert.deepEqual(query.where, { klinik_id: 1 });
+    } finally {
+        JadwalPraktik.findAll = originalFindAll;
     }
 });
 
@@ -222,23 +314,30 @@ test('admin account role cannot be changed through update endpoint', async () =>
     }
 });
 
-test('login limiter blocks after three failures and permits retry after 30 seconds', () => {
+test('login limiter tracks IP and account-IP buckets for 15 minutes', async () => {
     let currentTime = 1000;
-    const limiter = createLoginAttemptLimiter({ now: () => currentTime });
+    const limiter = createLoginAttemptLimiter({
+        store: createMemoryLoginAttemptStore(),
+        maxAttempts: 5,
+        windowMs: 15 * 60 * 1000,
+        now: () => currentTime,
+    });
+    const keys = ['ip:127.0.0.1', 'account-ip:127.0.0.1:operator@example.org'];
 
-    assert.equal(limiter.recordFailure('127.0.0.1').attemptsRemaining, 2);
-    assert.equal(limiter.recordFailure('127.0.0.1').attemptsRemaining, 1);
-    assert.deepEqual(limiter.recordFailure('127.0.0.1'), {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+        assert.equal((await limiter.recordFailure(keys)).attemptsRemaining, 5 - attempt - 1);
+    }
+    assert.deepEqual(await limiter.recordFailure(keys), {
         locked: true,
-        retryAfterSeconds: 30,
+        retryAfterSeconds: 900,
         attemptsRemaining: 0,
     });
-    assert.equal(limiter.check('127.0.0.1').locked, true);
+    assert.equal((await limiter.check(keys)).locked, true);
 
-    currentTime += 30000;
-    assert.deepEqual(limiter.check('127.0.0.1'), {
+    currentTime += 15 * 60 * 1000;
+    assert.deepEqual(await limiter.check(keys), {
         locked: false,
-        attemptsRemaining: 3,
+        attemptsRemaining: 5,
     });
 });
 
@@ -606,6 +705,36 @@ test('clinic migration backfills legacy flow category title and description', as
     assert.ok(queries.some((sql) => sql.includes('(klinik_id, nama, judul, deskripsi)')));
 });
 
+test('clinic migration adds missing practice schedule columns', async () => {
+    const queries = [];
+    const sequelize = {
+        async query(sql) {
+            queries.push(sql);
+            if (sql === 'SHOW COLUMNS FROM jadwal_praktik') {
+                return [[
+                    { Field: 'id' },
+                    { Field: 'dokter_id' },
+                    { Field: 'hari' },
+                    { Field: 'jam_mulai' },
+                    { Field: 'jam_selesai' },
+                    { Field: 'ruang' },
+                    { Field: 'is_active' },
+                    { Field: 'klinik_id' }
+                ]];
+            }
+            return [];
+        }
+    };
+
+    await ensureJadwalPraktikSchema(sequelize);
+
+    assert.deepEqual(queries.slice(1), [
+        'ALTER TABLE jadwal_praktik ADD COLUMN kuota_pasien INT NULL',
+        'ALTER TABLE jadwal_praktik ADD COLUMN status_libur TINYINT(1) NOT NULL DEFAULT 0',
+        'ALTER TABLE jadwal_praktik ADD COLUMN catatan VARCHAR(255) NULL'
+    ]);
+});
+
 test('createLayanan accepts inactive boolean strings from multipart forms', async () => {
     const originalMax = Layanan.max;
     const originalFindOne = Layanan.findOne;
@@ -671,6 +800,7 @@ test('role middleware allows content admins and restricts account management to 
     requireRole('superadmin')({ user: { role: 'admin' } }, response, () => {
         nextCalled = true;
     });
+
     assert.equal(nextCalled, false);
     assert.equal(response.statusCode, 403);
     assert.deepEqual(response.body, { message: 'Forbidden' });
@@ -681,14 +811,90 @@ test('role middleware allows content admins and restricts account management to 
     assert.equal(nextCalled, true);
 });
 
+test('admin write requests require a valid session cookie, allowed Origin, and CSRF token', async () => {
+    const originalJwtSecret = process.env.JWT_SECRET;
+    const originalFindByPk = Admin.findByPk;
+    process.env.JWT_SECRET = 'test-secret-for-cookie-csrf-check';
+    const csrfToken = 'test-csrf-token';
+    const token = jwt.sign({ id: 8, csrfToken }, process.env.JWT_SECRET);
+    Admin.findByPk = async () => ({ id: 8, username: 'operator', email: 'operator@example.org', role: 'admin' });
+
+    const createRequest = (headers = {}) => ({
+        method: 'POST',
+        headers: { cookie: `admin_token=${token}`, ...headers },
+        get(name) {
+            return this.headers[name.toLowerCase()];
+        },
+    });
+
+    try {
+        const missingCsrfResponse = createControllerResponse();
+        let missingCsrfNextCalled = false;
+        await protects(createRequest({ origin: 'http://localhost:5173' }), missingCsrfResponse, () => {
+            missingCsrfNextCalled = true;
+        });
+        assert.equal(missingCsrfResponse.statusCode, 403);
+        assert.equal(missingCsrfNextCalled, false);
+
+        const validResponse = createControllerResponse();
+        let validNextCalled = false;
+        const validRequest = createRequest({
+            origin: 'http://localhost:5173',
+            'x-csrf-token': csrfToken,
+        });
+        await protects(validRequest, validResponse, () => {
+            validNextCalled = true;
+        });
+        assert.equal(validNextCalled, true);
+        assert.equal(validRequest.user.id, 8);
+        assert.equal(validRequest.csrfToken, csrfToken);
+    } finally {
+        Admin.findByPk = originalFindByPk;
+        if (originalJwtSecret === undefined) delete process.env.JWT_SECRET;
+        else process.env.JWT_SECRET = originalJwtSecret;
+    }
+});
+
 test('health endpoint and API not-found response are available', async () => {
     const health = await fetch(`${baseUrl}/api/health`);
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), { status: 'ok' });
+    assert.equal(health.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(health.headers.get('x-frame-options'), 'DENY');
+    assert.equal(health.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(health.headers.get('content-security-policy'), API_CSP);
+    assert.equal(health.headers.get('content-security-policy-report-only'), null);
+    assert.equal(health.headers.get('x-powered-by'), null);
+    assert.equal(health.headers.get('strict-transport-security'), null);
 
     const missing = await fetch(`${baseUrl}/api/unknown`);
     assert.equal(missing.status, 404);
     assert.deepEqual(await missing.json(), { message: 'Endpoint not found' });
+});
+
+test('CORS only returns browser access headers for configured origins', async () => {
+    const allowedOrigin = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)[0];
+    const allowed = await fetch(`${baseUrl}/api/health`, {
+        headers: { Origin: allowedOrigin },
+    });
+    assert.equal(allowed.headers.get('access-control-allow-origin'), allowedOrigin);
+    assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true');
+
+    const denied = await fetch(`${baseUrl}/api/health`, {
+        headers: { Origin: 'https://not-allowed.invalid' },
+    });
+    assert.equal(denied.headers.get('access-control-allow-origin'), null);
+});
+
+test('logout clears the HttpOnly admin session cookie', async () => {
+    const response = await fetch(`${baseUrl}/api/auth/logout`, { method: 'POST' });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('set-cookie'), /admin_token=;/);
+    assert.match(response.headers.get('set-cookie'), /HttpOnly/);
+    assert.match(response.headers.get('set-cookie'), /Max-Age=0/);
 });
 
 test('password recovery endpoint rejects malformed submissions', async () => {
@@ -702,7 +908,7 @@ test('password recovery endpoint rejects malformed submissions', async () => {
     assert.match((await response.json()).message, /email akun yang valid/);
 });
 
-test('admin writes require a bearer token', async () => {
+test('admin writes require an authenticated cookie session', async () => {
     const response = await fetch(`${baseUrl}/api/faq`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

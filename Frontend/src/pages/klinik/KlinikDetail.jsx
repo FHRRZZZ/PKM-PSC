@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import ProfileLayout from '../../components/public/ProfileLayout';
 import { getGaleriPSC } from '../../api/galeriPsc';
@@ -188,8 +188,111 @@ function DetailList({ label, items }) {
   );
 }
 
+function ProfilDokterDialog({ dokter, jadwal, onClose }) {
+  const closeButtonRef = useRef(null);
+
+  useEffect(() => {
+    const activeElement = document.activeElement;
+    closeButtonRef.current?.focus();
+    const tutupDenganEscape = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', tutupDenganEscape);
+    return () => {
+      window.removeEventListener('keydown', tutupDenganEscape);
+      activeElement?.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profil-dokter-title"
+        className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md bg-white shadow-xl"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <FotoDokter src={dokter.foto} nama={dokter.nama} />
+            <div className="min-w-0">
+              <h2 id="profil-dokter-title" className="break-words text-xl font-bold text-slate-900">
+                {dokter.nama}
+              </h2>
+              {dokter.spesialisasi && (
+                <p className="mt-1 break-words text-sm font-medium text-red-700">{dokter.spesialisasi}</p>
+              )}
+            </div>
+          </div>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup profil dokter"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-2xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-600"
+          >
+            ×
+          </button>
+        </header>
+
+        <div className="space-y-5 p-5 sm:p-6">
+          <p className="text-sm text-slate-700">
+            <span className="font-semibold text-slate-900">Nomor STR: </span>
+            {dokter.no_str || 'Belum tersedia'}
+          </p>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <DetailList label="Lulusan / Pendidikan" items={String(dokter.lulusan || '').split('\n')} />
+            <DetailList label="Pelatihan" items={String(dokter.pelatihan || '').split('\n')} />
+          </div>
+
+          <section className="border-t border-slate-100 pt-4">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">Jadwal praktik</h3>
+            {jadwal.length === 0 ? (
+              <p className="mt-2 text-sm text-slate-400">Belum ada jadwal praktik.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-slate-100">
+                {jadwal.map((item) => (
+                  <li key={item.id} className="py-3 first:pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-slate-800">
+                        {normalHari(item.hari)}, {formatJam(item.jam_mulai)} – {formatJam(item.jam_selesai)}
+                      </span>
+                      {item.status_libur && (
+                        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                          Dokter libur
+                        </span>
+                      )}
+                    </div>
+                    {(item.kuota_pasien || item.ruang || item.catatan) && (
+                      <p className="mt-1 text-xs leading-5 text-slate-500">
+                        {[
+                          item.kuota_pasien ? `Kuota ${item.kuota_pasien} pasien` : null,
+                          item.ruang ? `Ruang ${item.ruang}` : null,
+                          item.catatan || null,
+                        ].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function DaftarDokter({ dokter, jadwal }) {
   const list = dokter.filter((d) => aktif(d.is_active));
+  const [dokterTerpilih, setDokterTerpilih] = useState(null);
+  const tutupProfil = useCallback(() => setDokterTerpilih(null), []);
 
   const jadwalPerDokter = useMemo(() => {
     const peta = new Map();
@@ -215,50 +318,37 @@ function DaftarDokter({ dokter, jadwal }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {list.map((d) => {
-        const jadwalDokter = jadwalPerDokter.get(d.id) || [];
         return (
           <article
             key={d.id}
-            className="flex min-w-0 items-start gap-3 rounded-md border border-slate-200 bg-white p-3"
+            className="flex min-w-0 flex-col rounded-md border border-slate-200 bg-white p-4 sm:p-5"
           >
-            <FotoDokter src={d.foto} nama={d.nama} />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex min-w-0 items-center gap-4">
+              <FotoDokter src={d.foto} nama={d.nama} />
               <div className="min-w-0">
                 <h3 className="break-words text-base font-bold leading-snug text-slate-900">{d.nama}</h3>
                 {d.spesialisasi && (
-                  <p className="mt-0.5 break-words text-xs font-medium text-red-700">{d.spesialisasi}</p>
-                )}
-                {d.no_str && <p className="mt-0.5 break-words text-[11px] text-slate-400">STR: {d.no_str}</p>}
-              </div>
-
-              {(d.lulusan || d.pelatihan) && (
-                <div className="space-y-3 border-t border-slate-100 pt-2">
-                  <DetailList label="Lulusan / Pendidikan" items={String(d.lulusan || '').split('\n')} />
-                  <DetailList label="Pelatihan" items={String(d.pelatihan || '').split('\n')} />
-                </div>
-              )}
-
-              <div className="border-t border-slate-100 pt-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jadwal praktik</p>
-                {jadwalDokter.length === 0 ? (
-                  <p className="mt-1 text-xs text-slate-400">Belum ada jadwal.</p>
-                ) : (
-                  <ul className="mt-1 space-y-1 text-xs">
-                    {jadwalDokter.map((j) => (
-                      <li key={j.id} className="flex justify-between gap-3">
-                        <span className="text-slate-700">{normalHari(j.hari)}</span>
-                        <span className="text-right font-medium text-slate-900">
-                          {formatJam(j.jam_mulai)} – {formatJam(j.jam_selesai)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="mt-1 break-words text-sm font-medium text-red-700">{d.spesialisasi}</p>
                 )}
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setDokterTerpilih(d)}
+              className="mt-4 self-end text-sm font-semibold text-red-700 underline decoration-red-200 underline-offset-4 hover:text-red-900 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2"
+            >
+              Lihat profil
+            </button>
           </article>
         );
       })}
+      {dokterTerpilih && (
+        <ProfilDokterDialog
+          dokter={dokterTerpilih}
+          jadwal={jadwalPerDokter.get(dokterTerpilih.id) || []}
+          onClose={tutupProfil}
+        />
+      )}
     </div>
   );
 }
@@ -515,7 +605,6 @@ function InformasiPasienPublik({ alur }) {
             ref={carouselRef}
             onScroll={syncActiveGroup}
             className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
-            style={{ scrollbarWidth: 'none' }}
             role="region"
             aria-roledescription="carousel"
             aria-label="Kategori alur berobat"

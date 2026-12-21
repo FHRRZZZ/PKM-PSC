@@ -3,6 +3,7 @@
 // - Karena semua respons dikirim sebagai application/json dan dirender React
 //   (auto-escape), sanitasi ini bertindak sebagai lapisan pertahanan tambahan.
 const HTML_TAG = /<[^>]*>/g;
+const HTML_TAG_DETECTION = /<[^>]*>/;
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 const PROTO_LINK = /^\s*(?:javascript|data|vbscript):/i;
 
@@ -21,8 +22,17 @@ function sanitizeText(value) {
 function hasRiskyContent(value) {
   return (
     typeof value === "string" &&
-    (HTML_TAG.test(value) || PROTO_LINK.test(value))
+    (HTML_TAG_DETECTION.test(value) || PROTO_LINK.test(value))
   );
+}
+
+function containsRiskyContent(value) {
+  if (typeof value === "string") return hasRiskyContent(value);
+  if (Array.isArray(value)) return value.some(containsRiskyContent);
+  if (value && typeof value === "object") {
+    return Object.values(value).some(containsRiskyContent);
+  }
+  return false;
 }
 
 // Sanitasi mendalam: string dibersihkan, objek di-traversal.
@@ -44,12 +54,9 @@ function sanitizeDeep(value) {
 // payload mengandung tag HTML/script yang dibuang.
 function sanitizeRequest(req, res, next) {
   if (req.body && typeof req.body === "object") {
-    let warned = false;
-    for (const value of Object.values(req.body)) {
-      if (hasRiskyContent(value)) warned = true;
-    }
+    const warned = containsRiskyContent(req.body);
     req.body = sanitizeDeep(req.body);
-    req.sanitizationWarning = warned;
+    req.sanitizationWarning = Boolean(req.sanitizationWarning || warned);
   }
   next();
 }
@@ -59,4 +66,5 @@ module.exports = {
   sanitizeDeep,
   sanitizeRequest,
   hasRiskyContent,
+  containsRiskyContent,
 };

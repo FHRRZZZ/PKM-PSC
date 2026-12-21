@@ -80,7 +80,9 @@ npm install --prefix Frontend
 
 ### 2. Konfigurasi Environment Backend
 
-Salin berkas contoh environment dan sesuaikan kredensial MySQL serta `JWT_SECRET`:
+Salin berkas contoh environment dan sesuaikan kredensial MySQL, `JWT_SECRET`,
+serta `CORS_ORIGINS` (gunakan origin frontend yang tepat; pisahkan beberapa origin
+dengan koma):
 
 ```bash
 cp Backend/.env.example Backend/.env
@@ -145,7 +147,7 @@ npm start
 
 Pemeriksaan kesehatan server tersedia pada `GET /api/health`.
 
-| Resource | Akses Publik | Akses Admin (Bearer Token) |
+| Resource | Akses Publik | Akses Admin (HttpOnly Session Cookie) |
 |---|---|---|
 | Auth | `POST /api/auth/login` | `GET /api/auth/me` |
 | Akun Admin | - | `GET`, `POST`, `PUT`, `DELETE /api/admins` (khusus `superadmin`) |

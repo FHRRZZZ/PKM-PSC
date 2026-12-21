@@ -22,7 +22,7 @@ cd Backend
 npm install
 # salin konfigurasi
 copy .env.example .env
-# isi .env: DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, PORT, JWT_SECRET
+# isi .env: DB_NAME, DB_USERNAME, DB_PASSWORD, DB_HOST, PORT, JWT_SECRET, CORS_ORIGINS
 npm run seed:admin     # buat akun admin pertama
 npm run dev            # jalankan di http://localhost:5000
 ```
@@ -64,8 +64,9 @@ PKM_PSC/
 
 ## 3. Endpoint API Utama
 
-Semua endpoint berawalan `/api`. Endpoint admin memerlukan header
-`Authorization: Bearer <token>` dari login (`POST /api/auth/login`).
+Semua endpoint berawalan `/api`. Login admin (`POST /api/auth/login`) membuat
+cookie sesi `HttpOnly`; browser menggunakan cookie itu untuk endpoint admin.
+Operasi yang mengubah data juga memerlukan token CSRF yang dikelola frontend.
 
 | Modul            | Endpoint                            | Keterangan                                                      |
 | ---------------- | ----------------------------------- | --------------------------------------------------------------- |
@@ -154,6 +155,15 @@ Pada halaman Rincian Tarif:
 3. Semua input disanitasi dua lapis (frontend & backend).
 4. Upload file dibatasi tipe & ukuran (foto JPG ≤ 5 MB, Excel ≤ 2 MB).
 5. Semua aktivitas admin tercatat di Log Aktivitas (`/api/activity-logs`).
+6. Backend API dan Vite development server mengirim security headers dasar.
+   API memakai CSP ketat yang tidak mengizinkan resource; frontend memakai CSP
+   enforced tanpa `unsafe-inline` atau wildcard source. Gambar frontend dibatasi
+   ke origin aplikasi/backend lokal serta `data:`/`blob:` untuk pratinjau lokal;
+   tambahkan hostname spesifik ke allowlist jika domain gambar eksternal digunakan.
+7. Font Plus Jakarta Sans disajikan dari aset frontend lokal, bukan stylesheet
+   Google Fonts eksternal.
+8. Field multipart disanitasi setelah Multer mem-parsing request. Sanitasi bukan
+   pengganti validasi bisnis atau query terparameterisasi untuk mencegah SQL injection.
 
 ## 6. Build & Deploy
 
@@ -165,4 +175,8 @@ cd Frontend && npm run build     # hasil di Frontend/dist
 ```
 
 Sajikan `Frontend/dist` lewat Nginx/Apache, arahkan proxy `/api` dan `/uploads`
-ke backend. Vite dev server sudah menyediakan fallback SPA.
+ke backend. Vite dev server sudah menyediakan fallback SPA dan security headers
+untuk pengujian lokal. Karena `Frontend/dist` disajikan oleh web server saat
+production, pasang header yang sama pada konfigurasi Nginx/Apache; HSTS hanya
+aktif melalui HTTPS production. Jika TLS berakhir di reverse proxy, atur HSTS
+di proxy tersebut karena backend tidak mempercayai forwarded-proto secara default.

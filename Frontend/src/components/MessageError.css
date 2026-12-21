@@ -1,0 +1,59 @@
+.message-error-card {
+  animation: popOut 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.message-error-circle {
+  stroke-dasharray: 145;
+  stroke-dashoffset: 145;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: drawCircle 0.4s ease-in-out forwards;
+}
+
+.message-error-check-success {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: drawCheck 0.3s ease-in-out 0.3s forwards;
+}
+
+.message-error-check-error {
+  stroke-dasharray: 45;
+  stroke-dashoffset: 45;
+  animation: drawCheck 0.3s ease-in-out 0.3s forwards;
+}
+
+@keyframes popOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes drawCircle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-error-card,
+  .message-error-circle,
+  .message-error-check-success,
+  .message-error-check-error {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

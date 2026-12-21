@@ -1,7 +1,8 @@
 const express = require("express");
 const klinikController = require("../controllers/klinikController");
 const { protects, requireRole } = require("../middleware/protect");
-const { imageUpload } = require("../middleware/upload");
+const { imageUpload, validateImageUploads } = require("../middleware/upload");
+const { sanitizeRequest } = require("../utils/inputSanitizer");
 
 const router = express.Router();
 const requireSuperadmin = requireRole('admin', 'superadmin');
@@ -16,6 +17,8 @@ router.put(
   protects,
   requireSuperadmin,
   imageUpload.single("foto"),
+  validateImageUploads,
+  sanitizeRequest,
   klinikController.updateKlinikProfile,
 );
 
@@ -48,6 +51,8 @@ router.post(
   protects,
   requireSuperadmin,
   imageUpload.single("foto"),
+  validateImageUploads,
+  sanitizeRequest,
   klinikController.createDokter,
 );
 router.put(
@@ -55,6 +60,8 @@ router.put(
   protects,
   requireSuperadmin,
   imageUpload.single("foto"),
+  validateImageUploads,
+  sanitizeRequest,
   klinikController.updateDokter,
 );
 router.delete("/dokter/:id", protects, requireSuperadmin, klinikController.deleteDokter);
@@ -72,6 +79,8 @@ router.post(
   protects,
   requireSuperadmin,
   imageUpload.single("foto"),
+  validateImageUploads,
+  sanitizeRequest,
   klinikController.createStruktur,
 );
 router.put(
@@ -79,6 +88,8 @@ router.put(
   protects,
   requireSuperadmin,
   imageUpload.single("foto"),
+  validateImageUploads,
+  sanitizeRequest,
   klinikController.updateStruktur,
 );
 router.delete(

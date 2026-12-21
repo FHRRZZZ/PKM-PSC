@@ -1,11 +1,7 @@
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const TOKEN_KEY = 'token';
 
-export const tokenStorage = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (t) => localStorage.setItem(TOKEN_KEY, t),
-  remove: () => localStorage.removeItem(TOKEN_KEY),
-};
+let csrfToken = null;
+export const setCsrfToken = (token) => { csrfToken = token || null; };
 
 export class ApiError extends Error {
   constructor(message, status, details = null) {
@@ -20,16 +16,17 @@ let onUnauthorized = null;
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
 
 /**
- * auth: true  -> kirim Bearer token, 401 memicu logout otomatis
- * auth: false -> endpoint publik / login
+ * auth: true  -> 401 memicu logout otomatis
+ * auth: false -> endpoint publik / login / session check
  * Semua error backend berbentuk { message } -> dilempar sebagai ApiError.
  */
 export async function request(path, { method = 'GET', body, auth = true } = {}) {
   const headers = {};
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
-  const token = tokenStorage.get();
-  if (auth && token) headers.Authorization = `Bearer ${token}`;
+  if (auth && !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase()) && csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
 
   let res;
   try {
@@ -37,6 +34,7 @@ export async function request(path, { method = 'GET', body, auth = true } = {}) 
       method,
       headers,
       body: body !== undefined ? (isFormData ? body : JSON.stringify(body)) : undefined,
+      credentials: 'include',
     });
   } catch {
     throw new ApiError('Tidak dapat terhubung ke server', 0);

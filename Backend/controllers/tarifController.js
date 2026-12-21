@@ -4,6 +4,9 @@ const XLSX = require("xlsx");
 const fs = require("fs");
 const { sanitizeText } = require("../utils/inputSanitizer");
 
+const MAX_EXCEL_ROWS = 5000;
+const MAX_EXCEL_COLUMNS = 20;
+
 // ==================== KATEGORI TARIF ====================
 exports.listKategori = async (req, res) => {
   try {
@@ -226,10 +229,23 @@ exports.uploadExcel = async (req, res) => {
       return res
         .status(400)
         .json({ message: "File Excel (.xlsx/.xls/.csv) wajib diunggah" });
-    const workbook = XLSX.readFile(req.file.path);
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    let workbook;
+    try {
+      workbook = XLSX.readFile(req.file.path, { sheetRows: MAX_EXCEL_ROWS + 1 });
+    } catch (error) {
+      if (['EACCES', 'EIO', 'EMFILE', 'ENOENT'].includes(error.code)) throw error;
+      return res.status(400).json({ message: "Isi file Excel/CSV tidak valid" });
+    }
+    const sheetName = workbook.SheetNames[0];
+    const sheet = sheetName && workbook.Sheets[sheetName];
+    if (!sheet)
+      return res.status(400).json({ message: "File Excel tidak memiliki sheet yang dapat dibaca." });
+    const range = XLSX.utils.decode_range(sheet["!fullref"] || sheet["!ref"] || "A1");
+    const rowCount = range.e.r - range.s.r + 1;
+    const columnCount = range.e.c - range.s.c + 1;
+    if (rowCount > MAX_EXCEL_ROWS || columnCount > MAX_EXCEL_COLUMNS)
+      return res.status(400).json({ message: "File Excel melebihi batas 5.000 baris atau 20 kolom." });
     const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-    fs.unlink(req.file.path, () => {}); // hapus file sementara
     if (rows.length < 2)
       return res
         .status(400)
@@ -301,8 +317,15 @@ exports.uploadExcel = async (req, res) => {
       errors,
     });
   } catch (error) {
-    if (req.file) fs.unlink(req.file.path, () => {});
     return handleError(res, error);
+  } finally {
+    if (req.file) {
+      try {
+        await fs.promises.unlink(req.file.path);
+      } catch (error) {
+        if (error.code !== 'ENOENT') console.error('Temporary spreadsheet cleanup failed:', error.message);
+      }
+    }
   }
 };
 

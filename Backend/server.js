@@ -16,17 +16,32 @@ const galeriPscRoutes = require('./routes/galeriPscRoutes');
 const ulasanRoutes = require('./routes/ulasanRoutes');
 const tarifRoutes = require('./routes/tarifRoutes');
 const ActivityLog = require('./models/ActivityLog');
-const { ensureAlurBerobatKategori, ensureStrukturUnit, ensureDokterProfil } = require('./utils/clinicMigrations');
+const {
+    ensureAlurBerobatKategori,
+    ensureJadwalPraktikSchema,
+    ensureStrukturUnit,
+    ensureDokterProfil
+} = require('./utils/clinicMigrations');
 const { dropRemovedHeroColumns } = require('./utils/heroMigrations');
 const { sanitizeRequest } = require('./utils/inputSanitizer');
 const { ensureHomepageIntroSchema } = require('./utils/homepageIntroMigrations');
+const { getAllowedOrigins } = require('./utils/corsOrigins');
+const { securityHeaders } = require('./middleware/securityHeaders');
 const path = require('path');
 const multer = require('multer');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5000;
+const allowedOrigins = getAllowedOrigins();
 
-app.use(cors());
+app.use(securityHeaders);
+app.use(cors({
+    origin(origin, callback) {
+        return callback(null, typeof origin === 'string' && allowedOrigins.has(origin));
+    },
+    credentials: true,
+}));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Sanitasi semua input JSON/urlencoded (buang tag HTML/script, karakter kontrol)
@@ -143,6 +158,7 @@ async function startServer() {
     }
     await ensureStrukturUnit(sequelize);
     await ensureDokterProfil(sequelize);
+    await ensureJadwalPraktikSchema(sequelize);
     // Tabel kategori & item rincian tarif (fitur revisi web) sudah dibuat oleh sync() di atas
     await ensureAlurBerobatKategori(sequelize);
     await ensureHomepageIntroSchema(sequelize);

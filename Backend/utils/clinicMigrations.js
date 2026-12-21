@@ -95,4 +95,25 @@ async function ensureDokterProfil(sequelize) {
     }
 }
 
-module.exports = { ensureAlurBerobatKategori, ensureStrukturUnit, ensureDokterProfil };
+async function ensureJadwalPraktikSchema(sequelize) {
+    const [columns] = await sequelize.query('SHOW COLUMNS FROM jadwal_praktik');
+    const names = new Set(columns.map((column) => column.Field));
+    const missingColumns = [
+        ['kuota_pasien', 'INT NULL'],
+        ['status_libur', 'TINYINT(1) NOT NULL DEFAULT 0'],
+        ['catatan', 'VARCHAR(255) NULL']
+    ];
+
+    for (const [name, definition] of missingColumns) {
+        if (!names.has(name)) {
+            await sequelize.query(`ALTER TABLE jadwal_praktik ADD COLUMN ${name} ${definition}`);
+        }
+    }
+}
+
+module.exports = {
+    ensureAlurBerobatKategori,
+    ensureJadwalPraktikSchema,
+    ensureStrukturUnit,
+    ensureDokterProfil
+};

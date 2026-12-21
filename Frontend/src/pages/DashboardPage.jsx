@@ -123,7 +123,6 @@ function InlineStats({ items, dark = false }) {
       className={`flex items-center divide-x overflow-x-auto [&::-webkit-scrollbar]:hidden ${
         dark ? "divide-white/25" : "divide-slate-200"
       }`}
-      style={{ scrollbarWidth: "none" }}
     >
       {items.map(([title, description]) => (
         <li
@@ -163,14 +162,14 @@ function Reveal({ children, className = "", delay = 0, from = "up" }) {
     left: "-translate-x-8",
     right: "translate-x-8",
   }[from];
+  const delayClassName = delay === 150 ? 'reveal-delay-150' : '';
 
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out ${
         visible ? "translate-x-0 translate-y-0 opacity-100" : `${hidden} opacity-0`
-      } ${className}`}
+      } ${delayClassName} ${className}`}
     >
       {children}
     </div>
@@ -389,15 +388,19 @@ export default function DashboardPage() {
       <header
         id="beranda"
         className="relative min-h-[34rem] bg-gradient-to-r from-[#6e1212] via-[#ba2020] to-[#d94646] bg-cover bg-center py-16 text-white max-md:py-10 max-md:pb-10 md:min-h-[36rem] sm:py-20 sm:pb-[4.5rem]"
-        style={
-          heroBackground
-            ? {
-                backgroundImage: `linear-gradient(90deg, rgba(74, 8, 8, .94) 0%, rgba(153, 20, 20, .78) 50%, rgba(112, 15, 15, .52) 100%), url("${heroBackground}")`,
-              }
-            : undefined
-        }
       >
-        <div className="mx-auto max-w-[1100px] px-5">
+        {heroBackground && (
+          <>
+            <img
+              src={heroBackground}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div className="dashboard-hero-overlay absolute inset-0" aria-hidden="true" />
+          </>
+        )}
+        <div className="relative z-10 mx-auto max-w-[1100px] px-5">
           <div className="max-w-xl md:max-w-3xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-red-100 max-md:mb-2 max-md:text-[11px] max-md:tracking-[0.2em]">
               {heroSlide?.eyebrow || "Dinas Kesehatan Kota Depok"}
@@ -513,7 +516,6 @@ export default function DashboardPage() {
             ref={introCarouselRef}
             onScroll={syncActiveIntro}
             className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
-            style={{ scrollbarWidth: "none" }}
             aria-label="Informasi pengenalan PSC 119"
           >
             {introSlides.map((item) => (
@@ -734,7 +736,6 @@ export default function DashboardPage() {
           {/* Mobile: chip bisa digeser */}
           <div
             className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1 md:hidden [&::-webkit-scrollbar]:hidden"
-            style={{ scrollbarWidth: "none" }}
             role="tablist"
             aria-label="Kategori layanan"
           >
@@ -945,7 +946,6 @@ export default function DashboardPage() {
                   ref={alurCarouselRef}
                   onScroll={syncActiveAlurCategory}
                   className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth max-md:hidden [&::-webkit-scrollbar]:hidden"
-                  style={{ scrollbarWidth: "none" }}
                   role="region"
                   aria-roledescription="carousel"
                   aria-label="Kategori alur berobat"
@@ -1046,7 +1046,6 @@ export default function DashboardPage() {
                   {alurGroups.length > 1 && (
                     <div
                       className="mb-5 flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden"
-                      style={{ scrollbarWidth: "none" }}
                       role="tablist"
                       aria-label="Kategori alur berobat"
                     >
@@ -1150,7 +1149,6 @@ export default function DashboardPage() {
 
           <div
             className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 max-md:gap-2 [&::-webkit-scrollbar]:hidden"
-            style={{ scrollbarWidth: "none" }}
           >
             {news.map((item) => (
               <article
@@ -1214,7 +1212,6 @@ export default function DashboardPage() {
 
             <div
               className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 max-md:gap-3 [&::-webkit-scrollbar]:hidden"
-              style={{ scrollbarWidth: "none" }}
             >
               {galeriPSC.slice(0, 4).map((item) => (
                 <button
@@ -1390,7 +1387,6 @@ export default function DashboardPage() {
           </h2>
           <div
             className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden"
-            style={{ scrollbarWidth: "none" }}
           >
             {reviews.slice(0, 6).map((review) => (
               <article
@@ -1521,8 +1517,7 @@ function ApresiasiButton({ review }) {
       <span
         className={`text-base leading-none transition-all duration-300 ${
           animasi ? 'scale-150' : 'scale-100'
-        } ${sudah ? 'text-red-600' : 'text-red-500 group-hover:text-red-600'}`}
-        style={{ display: 'inline-block' }}
+        } inline-block ${sudah ? 'text-red-600' : 'text-red-500 group-hover:text-red-600'}`}
       >
         {sudah ? '♥' : '♡'}
       </span>
